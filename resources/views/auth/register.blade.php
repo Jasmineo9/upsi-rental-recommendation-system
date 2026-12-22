@@ -16,13 +16,21 @@
         <form action="{{ route('register') }}" method="POST">
             @csrf
 
+            <input type="hidden" id="role" name="role" value="{{ old('role', 'student') }}">
             <div class="form-group">
                 <label for="role">Register As</label>
                 
-                    <option value="student" {{ old('role') == 'student' ? 'selected' : '' }}>Student</option>
-                    <option value="landlord" {{ old('role') == 'landlord' ? 'selected' : '' }}>Landlord</option>
-                    <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>UKLK Staff</option>
-                </select>
+                <div class="role-buttons">
+                    <button type="button" class="role-btn" id="btn-student" onclick="selectRole('student')">
+                        Student
+                    </button>
+                    <button type="button" class="role-btn" id="btn-landlord" onclick="selectRole('landlord')">
+                        Landlord
+                    </button>
+                    <button type="button" class="role-btn" id="btn-admin" onclick="selectRole('admin')">
+                        UKLK Staff
+                    </button>
+                </div>
             </div>
 
             <div class="form-group">
@@ -31,8 +39,8 @@
             </div>
 
             <div class="form-group">
-                Matric No</label>
-                
+                <label for="matric no" id="identity_label">Matric No</label>
+                <input type="text" id="identity_no" name="identity_no" class="form-control" value="{{ old('identity_no') }}" placeholder="e.g. D20231100001" required>
             </div>
 
             <div class="form-group">
@@ -41,7 +49,7 @@
             </div>
 
             <div class="form-group">
-                <label for="phone">Phone Number (WhatsApp)</label>
+                <label for="phone">Phone Number</label>
                 <input type="text" id="phone" name="phone" class="form-control" value="{{ old('phone') }}" placeholder="e.g. 0123456789" required>
             </div>
 
@@ -66,22 +74,27 @@
     </div>
 
     <script>
-        function updateIdentityLabel() {
-            const role = document.getElementById('role').value;
+        function selectRole(role) {
+            document.getElementById('role').value = role;
+
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-' + role).classList.add('active');
+
             const label = document.getElementById('identity_label');
             const input = document.getElementById('identity_no');
 
-            if (role === 'landlord') {
-                label.innerText = 'IC Number (MyKad)';
+            if (role === 'landlord' || role === 'admin') {
+                label.innerText = 'IC Number';
                 input.placeholder = 'e.g. 850101-08-5566';
-            } else if (role === 'admin') {
-                label.innerText = 'Staff ID / Matric No';
-                input.placeholder = 'e.g. UKLK-1024';
             } else {
                 label.innerText = 'Matric No';
                 input.placeholder = 'e.g. D20231100001';
             }
         }
-        window.onload = updateIdentityLabel;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentRole = document.getElementById('role').value || 'student';
+            selectRole(currentRole);
+        });
     </script>
 @endsection
