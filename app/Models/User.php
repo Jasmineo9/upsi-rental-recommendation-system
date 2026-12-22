@@ -30,5 +30,9 @@ class User extends Authenticatable
         'role',
         'password',
     ];
-
+    
+    public function listings()
+        {
+            return $this->hasMany(Listing::class, 'landlord_id');
+        }
 }

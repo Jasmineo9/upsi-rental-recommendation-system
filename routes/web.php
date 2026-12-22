@@ -57,4 +57,26 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/approval-records', [AdminController::class, 'approvalRecords'])->name('records');
         Route::get('/users', [AdminController::class, 'usersList'])->name('users');
     });
+
+    Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+        // 2. Dashboard
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+
+        // 1. Admin Profile
+        Route::get('/profile', [AdminController::class, 'profile'])->name('profile');
+        Route::get('/profile/edit', [AdminController::class, 'editProfile'])->name('profile.edit');
+        Route::put('/profile/update', [AdminController::class, 'updateProfile'])->name('profile.update');
+
+        // 3. Pending Listings & Approval
+        Route::get('/listings/pending', [AdminController::class, 'pendingListings'])->name('listings.pending');
+        Route::post('/listings/{listing}/approve', [AdminController::class, 'approveListing'])->name('listings.approve');
+
+        // 4. Inspections
+        Route::get('/listings/{listing}/inspection', [AdminController::class, 'createInspection'])->name('inspections.create');
+        Route::post('/listings/{listing}/inspection', [AdminController::class, 'storeInspection'])->name('inspections.store');
+        Route::get('/listings/{listing}/inspection/view', [AdminController::class, 'showInspection'])->name('inspections.show');
+
+        // 5. User Profiles
+        Route::get('/users', [AdminController::class, 'userProfiles'])->name('users');
+    });
 });

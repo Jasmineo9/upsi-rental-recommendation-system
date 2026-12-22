@@ -22,16 +22,31 @@
         </a>
 
         <div class="nav-links">
-            <a href="{{ route('notifications') }}">Notifications</a>
-            <a href="{{ route('profile') }}">My Profile</a>
-            @auth
-                <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-                    @csrf
-                    <button type="submit" class="btn-white" style="border:none; cursor:pointer; color:#dc2626 !important;">
-                        Logout
-                    </button>
-                </form>
-            @endauth
+            @if(!request()->routeIs('login', 'register'))
+                @if(Auth::check() && Auth::user()->role === 'admin')
+                    <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+                    <a href="{{ route('admin.listings.pending') }}">Pending Listings</a>
+                    <a href="{{ route('admin.users') }}">User Profiles</a>
+                @endif
+
+                <a href="{{ route('notifications') }}">Notifications</a>
+                <a href="{{ Auth::check() && Auth::user()->role === 'admin' ? route('admin.profile') : url('/profile') }}">
+                    My Profile
+                </a>
+
+                @auth
+                    <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                        @csrf
+                        <button type="submit" class="btn-white" style="border:none; cursor:pointer; color:#dc2626 !important;">
+                            Logout
+                        </button>
+                    </form>
+                @endauth
+            @else
+                <a href="{{ route('welcome') }}" class="btn-white" style="text-decoration:none;">
+                    &larr; Back to Home
+                </a>
+            @endif
         </div>
     </nav>
 
