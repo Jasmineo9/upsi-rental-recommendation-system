@@ -6,23 +6,34 @@
     <title>Welcome - UPSI Off-Campus Rental System</title>
     <script src="https://tailwindcss.com"></script>
 </head>
-<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-gray-800 min-h-screen flex flex-col">
 
-    <nav class="bg-blue-700 text-white shadow">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <a href="{{ route('welcome') }}" class="font-bold text-xl tracking-wide">
-                UPSI Off-Campus Rental
+    <nav class="bg-blue-700 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            
+            <a href="{{ route('welcome') }}" class="flex items-center space-x-3">
+                <div class="flex items-center space-x-2 bg-white px-2.5 py-1 rounded-lg shadow-sm">
+                    <img src="{{ asset('images/upsi-logo.webp') }}" alt="UPSI Logo" class="h-8 w-auto object-contain">
+                    <div class="h-6 w-px bg-gray-300"></div>
+                    <img src="{{ asset('images/uklk-logo.webp') }}" alt="UKLK Logo" class="h-8 w-auto object-contain">
+                </div>
+                <div>
+                    <span class="font-bold text-lg tracking-wide block leading-tight">UPSI Rental</span>
+                    <span class="text-xs text-blue-200 block">UKLK Off-Campus Portal</span>
+                </div>
             </a>
+
             <div class="space-x-3">
-                <a href="{{ route('login') }}" class="px-4 py-2 text-sm font-medium text-white hover:underline">
+                <a href="{{ route('login') }}" class="px-4 py-2 text-sm font-medium text-white hover:text-blue-200 transition">
                     Login
                 </a>
-                <a href="{{ route('register') }}" class="px-4 py-2 text-sm font-medium bg-white text-blue-700 rounded-lg shadow hover:bg-gray-100 transition">
+                <a href="{{ route('register') }}" class="px-4 py-2 text-sm font-semibold bg-white text-blue-700 rounded-lg shadow hover:bg-blue-50 transition">
                     Register
                 </a>
             </div>
         </div>
     </nav>
+
 
     <main class="flex-grow flex items-center justify-center px-4 py-12">
         <div class="max-w-3xl text-center">
