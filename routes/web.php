@@ -8,10 +8,8 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\LandlordController;
 use App\Http\Controllers\AdminController;
 
-//first enter to login page
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+//first enter to welocome page
+Route::get('/', function () { return view('welcome');})->name('welcome');
 
 // 1. login register and logout page
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
