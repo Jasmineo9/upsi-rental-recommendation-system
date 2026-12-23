@@ -21,11 +21,12 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        $remember = $request->boolean('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
             $role = Auth::user()->role;
 
-            // 根据角色跳转到对应的 Dashboard
             if ($role === 'admin') {
                 return redirect()->route('admin.dashboard');
             } elseif ($role === 'landlord') {
@@ -102,4 +103,5 @@ class AuthController extends Controller
 
         return redirect()->route('welcome');
     }
+
 }
