@@ -77,7 +77,7 @@
         <div class="flex justify-between items-center pb-4 mb-6 border-b border-gray-100">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">{{ $preference ? 'Edit Rental Preferences' : 'Set Your Rental Preferences' }}</h2>
-                <p class="text-xs text-gray-500">Fill in your preferred budget, campus, and area below</p>
+                <p class="text-xs text-gray-500">Fill in your preferred budget, area, and gender below</p>
             </div>
             @if ($preference)
                 <button type="button" onclick="switchToViewMode()" class="text-xs font-semibold text-gray-500 hover:text-gray-800">
@@ -101,10 +101,11 @@
                     <label class="block text-sm font-bold text-gray-700 mb-1.5">Preferred Area / Taman</label>
                     <select name="preferred_area" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                         <option value="">No Preference</option>
-                        <option value="Proton City" {{ ($preference->preferred_area ?? '') == 'Proton City' ? 'selected' : '' }}>Proton City</option>
-                        <option value="Taman Bahtera" {{ ($preference->preferred_area ?? '') == 'Taman Bahtera' ? 'selected' : '' }}>Taman Bahtera</option>
-                        <option value="Taman Universiti" {{ ($preference->preferred_area ?? '') == 'Taman Universiti' ? 'selected' : '' }}>Taman Universiti</option>
-                        <option value="Taman Bernam" {{ ($preference->preferred_area ?? '') == 'Taman Bernam' ? 'selected' : '' }}>Taman Bernam</option>
+                        @foreach ($areas as $areaOption)
+                            <option value="{{ $areaOption }}" {{ ($preference->preferred_area ?? '') == $areaOption ? 'selected' : '' }}>
+                                {{ $areaOption }}
+                            </option>
+                        @endforeach
                     </select>
                 </div>
             </div>

@@ -49,7 +49,16 @@ class StudentController extends Controller
         $listings = $query->latest()->get();
         $favoriteIds = Favorite::where('student_id', Auth::id())->pluck('listing_id')->toArray();
 
-        return view('student.dashboard', compact('listings', 'favoriteIds'));
+        //merge the preset and custom area in database
+        $presetAreas = ['Proton City', 'Taman Bahtera', 'Taman Universiti', 'Taman Bernam'];
+        $dbAreas = Listing::where('status', 'approved')
+            ->whereNotNull('area')
+            ->distinct()
+            ->pluck('area')
+            ->toArray();
+        $areas = collect(array_merge($presetAreas, $dbAreas))->unique()->sort()->values();
+
+        return view('student.dashboard', compact('listings', 'favoriteIds', 'areas'));
     }
 
     // 2. view listing details
@@ -98,7 +107,16 @@ class StudentController extends Controller
     public function preferences()
     {
         $preference = StudentPreference::where('student_id', Auth::id())->first();
-        return view('student.preferences', compact('preference'));
+
+        $presetAreas = ['Proton City', 'Taman Bahtera', 'Taman Universiti', 'Taman Bernam'];
+        $dbAreas = Listing::where('status', 'approved')
+            ->whereNotNull('area')
+            ->distinct()
+            ->pluck('area')
+            ->toArray();
+        $areas = collect(array_merge($presetAreas, $dbAreas))->unique()->sort()->values();
+
+        return view('student.preferences', compact('preference', 'areas'));
     }
 
     // 6. save preference listing

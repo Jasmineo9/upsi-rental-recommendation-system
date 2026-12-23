@@ -40,10 +40,11 @@
             <label class="block text-xs font-semibold text-gray-600 mb-1.5">Area</label>
             <select name="area" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                 <option value="">All Areas</option>
-                <option value="Proton City" {{ request('area') == 'Proton City' ? 'selected' : '' }}>Proton City</option>
-                <option value="Taman Bahtera" {{ request('area') == 'Taman Bahtera' ? 'selected' : '' }}>Taman Bahtera</option>
-                <option value="Taman Universiti" {{ request('area') == 'Taman Universiti' ? 'selected' : '' }}>Taman Universiti</option>
-                <option value="Taman Bernam" {{ request('area') == 'Taman Bernam' ? 'selected' : '' }}>Taman Bernam</option>
+                @foreach ($areas as $areaOption)
+                    <option value="{{ $areaOption }}" {{ request('area') == $areaOption ? 'selected' : '' }}>
+                        {{ $areaOption }}
+                    </option>
+                @endforeach
             </select>
         </div>
 
