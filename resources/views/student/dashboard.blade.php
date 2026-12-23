@@ -1,34 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<!-- 1. Hero banner -->
-<div class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg mb-8 relative overflow-hidden">
-    <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div>
-            <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full mb-3">
-                UPSI Student Accommodation Portal
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-1">
-                Find Your Ideal Off-Campus Home
-            </h1>
-            <p class="text-blue-100 text-sm max-w-xl">
-                Browse UKLK-verified rental houses around Tanjong Malim & Proton City tailored to your budget and preferences.
-            </p>
-        </div>
 
-        <!-- My favorites and My Preferences Button -->
-        <div class="flex flex-wrap gap-3 shrink-0">
-            <a href="{{ route('student.favorites') }}"
-                class="flex items-center gap-2 px-4 py-2.5 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/30 rounded-xl text-sm font-semibold text-white transition">
-                <span>♥</span> My Favorites
-            </a>
-            <a href="{{ route('student.preferences') }}"
-                class="flex items-center gap-2 px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl text-sm font-bold shadow-sm transition">
-                <span>⚙</span> My Preferences
-            </a>
-        </div>
-    </div>
-</div>
 
 @if (session('success'))
     <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm mb-6 flex items-center justify-between">
@@ -84,7 +57,7 @@
             </button>
             <a href="{{ route('student.dashboard', ['use_preferences' => 1]) }}"
                 class="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold py-2.5 px-3 rounded-xl text-sm text-center transition whitespace-nowrap">
-                Apply My Pref
+                Apply My Preferences
             </a>
         </div>
     </form>
