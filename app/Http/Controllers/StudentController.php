@@ -15,12 +15,11 @@ class StudentController extends Controller
     {
         $query = Listing::with('landlord')->where('status', 'approved');
 
-        // 如果点击了 "Apply My Preferences"，自动读取学生的偏好设置
+        // if click on "Apply My Preferences"，automotic apply student's preferences
         if ($request->has('use_preferences')) {
             $pref = StudentPreference::where('student_id', Auth::id())->first();
             if ($pref) {
                 if ($pref->max_budget) $query->where('price', '<=', $pref->max_budget);
-                if ($pref->preferred_campus) $query->where('campus', $pref->preferred_campus);
                 if ($pref->preferred_area) $query->where('area', $pref->preferred_area);
                 if ($pref->gender_preference && $pref->gender_preference !== 'any') {
                     $query->where('gender_preference', $pref->gender_preference);
@@ -28,6 +27,14 @@ class StudentController extends Controller
             }
         } else {
             // filter options
+            if ($request->filled('keyword')) {
+                $keyword = $request->keyword;
+                $query->where(function ($q) use ($keyword) {
+                    $q->where('title', 'like', '%' . $keyword . '%')
+                      ->orWhere('address', 'like', '%' . $keyword . '%')
+                      ->orWhere('area', 'like', '%' . $keyword . '%');
+                });
+            }
             if ($request->filled('max_budget')) {
                 $query->where('price', '<=', $request->max_budget);
             }

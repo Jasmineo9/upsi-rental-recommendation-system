@@ -21,6 +21,13 @@
     </div>
 
     <form action="{{ route('student.dashboard') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+        <!-- Keyword search -->
+        <div class="lg:col-span-3">
+            <label class="block text-xs font-semibold text-gray-600 mb-1.5">Keyword</label>
+            <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="House name, street, WiFi..."
+                class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+        </div>
+        
         <!-- Max Budget -->
         <div class="lg:col-span-2">
             <label class="block text-xs font-semibold text-gray-600 mb-1.5">Max Budget (RM)</label>
