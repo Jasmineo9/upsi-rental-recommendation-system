@@ -198,6 +198,7 @@
             <div class="form-group">
                 <label for="password_confirmation">Confirm Password</label>
                 <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" placeholder="Re-enter your password" required>
+                <small class="strength-text" id="confirm-match-text" style="display: none;"></small>
             </div>
 
             <button type="submit" class="btn-primary" style="width: 100%; margin-top: 8px; font-size: 15px;">
@@ -304,6 +305,36 @@
                     strengthText.innerText = 'Strong password';
                 }
             });
+
+            const confirmInput = document.getElementById('password_confirmation');
+            const matchText = document.getElementById('confirm-match-text');
+
+            function checkPasswordMatch() {
+                const passVal = passwordInput.value;
+                const confirmVal = confirmInput.value;
+
+                if (!confirmVal) {
+                    matchText.style.display = 'none';
+                    confirmInput.classList.remove('is-invalid');
+                    return;
+                }
+
+                matchText.style.display = 'block';
+
+                if (passVal === confirmVal) {
+                    matchText.style.color = '#16a34a'; // green
+                    matchText.innerText = 'Passwords match';
+                    confirmInput.classList.remove('is-invalid');
+                } else {
+                    matchText.style.color = '#dc2626'; // red
+                    matchText.innerText = 'Passwords do not match';
+                    confirmInput.classList.add('is-invalid');
+                }
+            }
+
+            confirmInput.addEventListener('input', checkPasswordMatch);
+            passwordInput.addEventListener('input', checkPasswordMatch);
+            
         });
     </script>
 @endsection
