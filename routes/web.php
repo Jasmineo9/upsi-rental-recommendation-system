@@ -47,17 +47,6 @@ Route::middleware(['auth'])->group(function () {
     });
 
     //5. admin
-    Route::prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-        Route::get('/pending-listings', [AdminController::class, 'pendingListings'])->name('pending');
-        Route::post('/properties/{property}/approve', [AdminController::class, 'approve'])->name('approve');
-        Route::post('/properties/{property}/reject', [AdminController::class, 'reject'])->name('reject');
-        Route::get('/inspections', [AdminController::class, 'inspections'])->name('inspections');
-        Route::post('/inspections', [AdminController::class, 'storeInspection'])->name('inspections.store');
-        Route::get('/approval-records', [AdminController::class, 'approvalRecords'])->name('records');
-        Route::get('/users', [AdminController::class, 'usersList'])->name('users');
-    });
-
     Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
         // 2. Dashboard
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
@@ -78,5 +67,25 @@ Route::middleware(['auth'])->group(function () {
 
         // 5. User Profiles
         Route::get('/users', [AdminController::class, 'userProfiles'])->name('users');
+
     });
+
+    // only for testing phase, delete when all is done (for developer no need to login)
+    Route::get('/test-login/{role}', function ($role) {
+        $user = \App\Models\User::firstOrCreate(
+            ['role' => $role],
+            [
+                'name' => 'Test ' . ucfirst($role),
+                'email' => $role . '@test.com',
+                'identity_no' => 'TEST-' . strtoupper($role),
+                'phone' => '0123456789',
+                'password' => \Illuminate\Support\Facades\Hash::make('123456'),
+            ]
+        );
+
+        \Illuminate\Support\Facades\Auth::login($user);
+
+        return redirect()->route($role . '.dashboard');
+    });
+
 });
