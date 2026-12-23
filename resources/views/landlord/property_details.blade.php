@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
+<div class="max-w-4xl mx-auto">
+    <!-- Top buttons -->
     <div class="flex justify-between items-center mb-4">
         <a href="{{ route('landlord.dashboard') }}" class="text-sm font-semibold text-blue-700 hover:underline">
             &larr; Back to My Listings
@@ -29,62 +31,78 @@
         </div>
     @endif
 
+    <!-- Main card -->
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="h-64 bg-slate-100">
-            @if ($listing->image_path)
-                <img src="{{ asset('storage/' . $listing->image_path) }}" alt="{{ $listing->title }}" class="w-full h-full object-cover">
-            @else
-                <div class="w-full h-full flex items-center justify-center text-gray-400">No Photo Uploaded</div>
-            @endif
+        <div class="grid grid-cols-1 md:grid-cols-12 border-b border-gray-100">
+            <!-- Left side：photo -->
+            <div class="md:col-span-5 bg-slate-100 flex items-center justify-center p-4 min-h-[240px]">
+                @if ($listing->image_path)
+                    <img src="{{ asset('storage/' . $listing->image_path) }}" alt="{{ $listing->title }}"
+                        class="w-full h-56 object-cover rounded-xl shadow-sm">
+                @else
+                    <div class="text-gray-400 text-sm">No Photo Uploaded</div>
+                @endif
+            </div>
+
+            <!-- RIght side: Listing Details -->
+            <div class="md:col-span-7 p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="inline-block text-xs font-bold px-3 py-1 rounded-full
+                            {{ $listing->status === 'approved' ? 'bg-emerald-100 text-emerald-800' : ($listing->status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800') }}">
+                            Status: {{ ucfirst($listing->status) }}
+                        </span>
+
+                        <div class="text-right">
+                            <span class="text-2xl font-extrabold text-blue-700">RM {{ number_format($listing->price, 2) }}</span>
+                            <span class="text-xs text-gray-500">/ month</span>
+                        </div>
+                    </div>
+
+                    <h1 class="text-2xl font-bold text-gray-900">{{ $listing->title }}</h1>
+                    <p class="text-sm text-gray-500 mt-1">{{ $listing->address }}</p>
+                </div>
+
+                <!-- 3项核心属性并排 -->
+                <div class="grid grid-cols-3 gap-3 p-3.5 bg-slate-50 rounded-xl border border-gray-200 mt-5 text-sm">
+                    <div>
+                        <span class="text-gray-500 block text-xs">Area</span>
+                        <span class="font-bold text-gray-900">{{ $listing->area }}</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-500 block text-xs">Gender</span>
+                        <span class="font-bold text-gray-900 capitalize">{{ $listing->gender_preference }}</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-500 block text-xs">Slots</span>
+                        <span class="font-bold text-gray-900">{{ $listing->available_slots }} / {{ $listing->total_slots }}</span>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="p-6 sm:p-8">
-            <div class="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
-                <div>
-                    <span class="inline-block text-xs font-bold px-3 py-1 rounded-full mb-2
-                        {{ $listing->status === 'approved' ? 'bg-emerald-100 text-emerald-800' : ($listing->status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800') }}">
-                        Status: {{ ucfirst($listing->status) }}
-                    </span>
-                    <h1 class="text-2xl font-bold text-gray-900">{{ $listing->title }}</h1>
-                    <p class="text-sm text-gray-600 mt-1">{{ $listing->address }}</p>
-                </div>
-                <div class="text-left sm:text-right">
-                    <span class="text-3xl font-extrabold text-blue-700">RM {{ number_format($listing->price, 2) }}</span>
-                    <span class="text-xs text-gray-500 block">per month</span>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl border border-gray-200 mb-6 text-sm">
-                <div>
-                    <span class="text-gray-500 block text-xs">Area</span>
-                    <span class="font-semibold text-gray-900">{{ $listing->area }}</span>
-                </div>
-                <div>
-                    <span class="text-gray-500 block text-xs">Gender</span>
-                    <span class="font-semibold text-gray-900 capitalize">{{ $listing->gender_preference }}</span>
-                </div>
-                <div>
-                    <span class="text-gray-500 block text-xs">Slots</span>
-                    <span class="font-semibold text-gray-900">{{ $listing->available_slots }} / {{ $listing->total_slots }}</span>
-                </div>
-            </div>
-
+        <!-- Amenities 与 Description -->
+        <div class="p-6 space-y-5">
             @if (!empty($listing->amenities))
-                <div class="mb-6">
-                    <h3 class="font-bold text-gray-900 text-sm mb-2">Amenities</h3>
+                <div>
+                    <h3 class="font-bold text-gray-900 text-sm mb-2.5">Provided Amenities</h3>
                     <div class="flex flex-wrap gap-2">
                         @foreach ($listing->amenities as $item)
-                            <span class="bg-blue-50 text-blue-700 text-xs font-semibold px-3 py-1 rounded-lg">{{ $item }}</span>
+                            <span class="bg-blue-50 text-blue-700 border border-blue-100 text-xs font-semibold px-3 py-1.5 rounded-lg">
+                                ✓ {{ $item }}
+                            </span>
                         @endforeach
                     </div>
                 </div>
             @endif
 
             <div>
-                <h3 class="font-bold text-gray-900 text-sm mb-1">Description</h3>
-                <p class="text-sm text-gray-600 leading-relaxed">{{ $listing->description ?? 'No description provided.' }}</p>
+                <h3 class="font-bold text-gray-900 text-sm mb-1.5">Description & House Rules</h3>
+                <p class="text-sm text-gray-600 leading-relaxed bg-gray-50 p-4 rounded-xl border border-gray-100">
+                    {{ $listing->description ?? 'No description provided.' }}
+                </p>
             </div>
         </div>
     </div>
-
+</div>
 @endsection

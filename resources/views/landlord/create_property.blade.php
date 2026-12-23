@@ -99,8 +99,7 @@
                     @endforeach
                 </div>
 
-                <!-- preset amenities-->
-                <div id="custom-amenities-list" class="flex flex-wrap gap-2 mb-2.5">
+                <div id="custom-amenities-list" class="flex flex-wrap gap-2 mb-2.5 mt-3 mb-3">
                     @foreach ($customAmenities as $customItem)
                         <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold px-3 py-1.5 rounded-lg">
                             <input type="hidden" name="custom_amenities[]" value="{{ $customItem }}">
@@ -109,9 +108,8 @@
                         </span>
                     @endforeach
                 </div>
-
-                <!-- custom amenities-->    
-                <div class="flex gap-2">
+ 
+                <div class="flex gap-2 ">
                     <input type="text" id="new-amenity-input" placeholder="Add other amenity (e.g. Study Table, CCTV, Drying Rack)"
                         onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomAmenity(); }"
                         class="flex-1 px-3.5 py-2 border border-gray-300 rounded-xl text-sm">

@@ -51,7 +51,15 @@ class LandlordController extends Controller
         }
 
         $finalArea = $validated['area'] === 'Other' ? trim($validated['custom_area']) : $validated['area'];
-        $mergedAmenities = array_merge($validated['amenities'] ?? [], $validated['custom_amenities'] ?? []);
+        $customList = [];
+        foreach ($validated['custom_amenities'] ?? [] as $item) {
+            foreach (explode(',', $item) as $part) {
+                if (trim($part) !== '') {
+                    $customList[] = trim($part);
+                }
+            }
+        }
+        $mergedAmenities = array_merge($validated['amenities'] ?? [], $validated['custom_amenities'] ?? [], $customList);
         $amenities = array_values(array_unique(array_filter($mergedAmenities)));
 
 
@@ -116,7 +124,15 @@ class LandlordController extends Controller
         ]);
 
         $finalArea = $validated['area'] === 'Other' ? trim($validated['custom_area']) : $validated['area'];
-        $mergedAmenities = array_merge($validated['amenities'] ?? [], $validated['custom_amenities'] ?? []);
+        $customList = [];
+        foreach ($validated['custom_amenities'] ?? [] as $item) {
+            foreach (explode(',', $item) as $part) {
+                if (trim($part) !== '') {
+                    $customList[] = trim($part);
+                }
+            }
+        }
+        $mergedAmenities = array_merge($validated['amenities'] ?? [], $validated['custom_amenities'] ?? [], $customList);
         $amenities = array_values(array_unique(array_filter($mergedAmenities)));
 
         if ($request->hasFile('image')) {
