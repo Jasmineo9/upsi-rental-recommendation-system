@@ -55,6 +55,33 @@
         .is-invalid {
             border-color: #dc2626 !important;
         }
+
+        .password-strength-wrap {
+            margin-top: 6px;
+        }
+
+        .strength-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .strength-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 4px;
+            transition: width 0.25s ease, background-color 0.25s ease;
+        }
+
+        .strength-text {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
     </style>
 
     <div class="auth-box">
@@ -157,6 +184,12 @@
             <div class="form-group">
                 <label for="password">Password (Min 6 characters)</label>
                 <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Create a password" required>
+                <div class="password-strength-wrap" id="strength-wrap" style="display: none;">
+                    <div class="strength-bar-bg">
+                        <div class="strength-bar-fill" id="strength-bar"></div>
+                    </div>
+                    <small class="strength-text" id="strength-text"></small>
+                </div>
                 @error('password')
                     <span class="field-error">{{ $message }}</span>
                 @enderror
@@ -230,6 +263,46 @@
                 }
                 const maxLen = val.startsWith('11') ? 10 : 9;
                 this.value = val.slice(0, maxLen);
+            });
+
+            const passwordInput = document.getElementById('password');
+            const strengthWrap = document.getElementById('strength-wrap');
+            const strengthBar = document.getElementById('strength-bar');
+            const strengthText = document.getElementById('strength-text');
+
+            passwordInput.addEventListener('input', function () {
+                const val = this.value;
+
+                if (!val) {
+                    strengthWrap.style.display = 'none';
+                    return;
+                }
+
+                strengthWrap.style.display = 'block';
+
+                let score = 0;
+                if (val.length >= 6) score++;
+                if (val.length >= 10) score++;
+                if (/[A-Z]/.test(val)) score++;
+                if (/[0-9]/.test(val)) score++;
+                if (/[^A-Za-z0-9]/.test(val)) score++;
+
+                if (score <= 2 || val.length < 6) {
+                    strengthBar.style.width = '33%';
+                    strengthBar.style.backgroundColor = '#dc2626'; // red
+                    strengthText.style.color = '#dc2626';
+                    strengthText.innerText = 'Weak — add uppercase, numbers, or symbols';
+                } else if (score === 3 || score === 4) {
+                    strengthBar.style.width = '66%';
+                    strengthBar.style.backgroundColor = '#f59e0b'; // amber
+                    strengthText.style.color = '#d97706';
+                    strengthText.innerText = 'Medium — add symbols or more characters to strengthen';
+                } else {
+                    strengthBar.style.width = '100%';
+                    strengthBar.style.backgroundColor = '#16a34a'; // green
+                    strengthText.style.color = '#16a34a';
+                    strengthText.innerText = 'Strong password';
+                }
             });
         });
     </script>
