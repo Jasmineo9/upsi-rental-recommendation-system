@@ -40,11 +40,11 @@ Route::middleware(['auth'])->group(function () {
     //4. landlord
     Route::prefix('landlord')->name('landlord.')->group(function () {
         Route::get('/dashboard', [LandlordController::class, 'dashboard'])->name('dashboard');
-        Route::get('/properties/create', [LandlordController::class, 'create'])->name('properties.create');
-        Route::post('/properties', [LandlordController::class, 'store'])->name('properties.store');
-        Route::get('/properties/{property}', [LandlordController::class, 'show'])->name('properties.show');
-        Route::get('/properties/{property}/edit', [LandlordController::class, 'edit'])->name('properties.edit');
-        Route::put('/properties/{property}', [LandlordController::class, 'update'])->name('properties.update');
+        Route::get('/listings/create', [LandlordController::class, 'create'])->name('listings.create');
+        Route::post('/listings', [LandlordController::class, 'store'])->name('listings.store');
+        Route::get('/listings/{listing}', [LandlordController::class, 'show'])->name('listings.show');
+        Route::get('/listings/{listing}/edit', [LandlordController::class, 'edit'])->name('listings.edit');
+        Route::put('/listings/{listing}', [LandlordController::class, 'update'])->name('listings.update');
     });
 
     //5. admin

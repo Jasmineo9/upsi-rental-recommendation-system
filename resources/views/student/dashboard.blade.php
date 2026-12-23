@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<!-- 1. 顶部蓝色渐变欢迎横幅 (Hero Banner) -->
+<!-- 1. Hero banner -->
 <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg mb-8 relative overflow-hidden">
     <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
@@ -16,7 +16,7 @@
             </p>
         </div>
 
-        <!-- 快捷功能按钮组 -->
+        <!-- My favorites and My Preferences Button -->
         <div class="flex flex-wrap gap-3 shrink-0">
             <a href="{{ route('student.favorites') }}"
                 class="flex items-center gap-2 px-4 py-2.5 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/30 rounded-xl text-sm font-semibold text-white transition">
@@ -36,11 +36,11 @@
     </div>
 @endif
 
-<!-- 2. 现代化筛选面板 (Filter Card) -->
+<!-- 2. Filter Card -->
 <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 mb-8">
     <div class="flex items-center justify-between mb-4">
         <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wider">Filter Properties</h2>
-        @if(request()->anyFilled(['max_budget', 'campus', 'area', 'gender', 'use_preferences']))
+        @if(request()->anyFilled(['max_budget', 'area', 'gender', 'use_preferences']))
             <a href="{{ route('student.dashboard') }}" class="text-xs font-semibold text-red-600 hover:underline">
                 ✕ Reset Filters
             </a>
@@ -53,16 +53,6 @@
             <label class="block text-xs font-semibold text-gray-600 mb-1.5">Max Budget (RM)</label>
             <input type="number" name="max_budget" value="{{ request('max_budget') }}" placeholder="e.g. 300"
                 class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
-        </div>
-
-        <!-- Campus -->
-        <div class="lg:col-span-3">
-            <label class="block text-xs font-semibold text-gray-600 mb-1.5">Nearest Campus</label>
-            <select name="campus" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
-                <option value="">All Campuses</option>
-                <option value="KSAS" {{ request('campus') == 'KSAS' ? 'selected' : '' }}>Kampus Sultan Azlan Shah (KSAS)</option>
-                <option value="KSAJS" {{ request('campus') == 'KSAJS' ? 'selected' : '' }}>Kampus Sultan Abdul Jalil Shah (KSAJS)</option>
-            </select>
         </div>
 
         <!-- Area -->
@@ -87,7 +77,7 @@
             </select>
         </div>
 
-        <!-- 宽敞双按钮操作组 -->
+        <!-- two buttons search and apply preferences -->
         <div class="lg:col-span-3 flex gap-2">
             <button type="submit" class="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm transition">
                 Search
@@ -100,7 +90,7 @@
     </form>
 </div>
 
-<!-- 3. 房源展示区 -->
+<!-- 3. show available listings -->
 <div class="flex items-center justify-between mb-4">
     <h2 class="text-lg font-bold text-gray-900">
         Available Rentals <span class="text-sm font-normal text-gray-500">({{ $listings->count() }} found)</span>
@@ -108,7 +98,6 @@
 </div>
 
 @if ($listings->isEmpty())
-    <!-- 精美空状态设计 -->
     <div class="bg-white p-12 rounded-2xl text-center border border-dashed border-gray-300 shadow-sm">
         <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg xmlns="http://w3.org" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -130,7 +119,7 @@
         @foreach ($listings as $listing)
             <div class="bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-200 overflow-hidden flex flex-col justify-between transition duration-200">
                 <div>
-                    <!-- 房屋封面图 -->
+                    <!-- listing image -->
                     <div class="h-48 bg-slate-100 relative">
                         @if ($listing->image_path)
                             <img src="{{ asset('storage/' . $listing->image_path) }}" alt="{{ $listing->title }}" class="w-full h-full object-cover">
@@ -159,12 +148,11 @@
                         </form>
                     </div>
 
-                                        <!-- 房屋信息 -->
+                    <!-- listing Details -->
                     <div class="p-5">
                         <div class="flex items-center gap-2 text-xs font-semibold text-blue-600 mb-1.5">
                             <span>{{ $listing->area ?? 'Tanjong Malim' }}</span>
                             <span>•</span>
-                            <span>{{ $listing->campus ?? 'UPSI' }}</span>
                         </div>
 
                         <h3 class="font-bold text-lg text-gray-900 mb-2 line-clamp-1">{{ $listing->title }}</h3>

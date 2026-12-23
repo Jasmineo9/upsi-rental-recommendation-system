@@ -26,14 +26,14 @@ class NotificationController extends Controller
             }
         } elseif ($user->role === 'landlord') {
             // Landlord sees updates on their own listings
-            $myListings = Listing::where('user_id', $user->id)->latest()->get();
+            $myListings = Listing::where('landlord_id', $user->id)->latest()->get();
             foreach ($myListings as $listing) {
                 $statusText = ucfirst($listing->status);
                 $notifications[] = [
                     'title'   => "Listing {$statusText}",
                     'message' => "Your listing \"{$listing->title}\" is currently {$listing->status}.",
                     'time'    => $listing->updated_at->diffForHumans(),
-                    'link'    => '#',
+                    'link'    => route('landlord.listings.show', $listing->id),
                 ];
             }
         } elseif ($user->role === 'student') {
@@ -44,11 +44,16 @@ class NotificationController extends Controller
                     'title'   => 'New Approved Rental',
                     'message' => "\"{$listing->title}\" is now available to view.",
                     'time'    => $listing->updated_at->diffForHumans(),
-                    'link'    => '#',
+                    'link'    => route('student.listings.show', $listing->id),
                 ];
             }
         }
 
         return view('notifications.index', compact('notifications'));
+    }
+
+    public function markAllAsRead()
+    {
+        return back()->with('success', 'All notifications marked as read.');
     }
 }
