@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Listing extends Model
 {
     protected $fillable = ['landlord_id', 'title', 'description', 'address', 'area',
-        'price', 'total_slots', 'available_slots', 'gender_preference',
+        'price', 'contact_phone', 'total_slots', 'available_slots', 'gender_preference',
         'amenities', 'image_path', 'status', 'is_verified', 'approved_by', 'approved_at'];
 
     protected $casts = [

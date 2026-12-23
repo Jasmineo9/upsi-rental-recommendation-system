@@ -127,6 +127,39 @@
                     class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">{{ old('description') }}</textarea>
             </div>
 
+            <!-- double confirm the contact number -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-gray-200">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    WhatsApp Contact Number for Students <span class="text-red-600">*</span>
+                </label>
+
+                <div class="space-y-2 text-sm">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input type="radio" name="contact_option" value="default"
+                            {{ old('contact_option', 'default') === 'default' ? 'checked' : '' }}
+                            onchange="toggleCustomPhone()" class="text-blue-700">
+                        <span>
+                            Use my registered number:
+                            <strong class="text-blue-700">{{ Auth::user()->phone ?? 'Not set' }}</strong>
+                        </span>
+                    </label>
+
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input type="radio" name="contact_option" value="other"
+                            {{ old('contact_option') === 'other' ? 'checked' : '' }}
+                            onchange="toggleCustomPhone()" class="text-blue-700">
+                        <span>Use another contact number</span>
+                    </label>
+                </div>
+
+                <!-- placeholdeer show if choose Use another contact number -->
+                <div id="custom-phone-box" class="mt-3 {{ old('contact_option') === 'other' ? '' : 'hidden' }}">
+                    <input type="text" id="custom-phone-input" name="custom_phone" value="{{ old('custom_phone') }}"
+                        placeholder="e.g. 0123456789 (Enter active WhatsApp number)"
+                        class="w-full px-3.5 py-2 bg-white border border-blue-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">
                     Property Cover Photo <span class="text-red-600">*</span>
@@ -232,6 +265,23 @@
             };
             reader.readAsDataURL(file);
         });
+
+        function toggleCustomPhone() {
+            const selected = document.querySelector('input[name="contact_option"]:checked')?.value;
+            const box = document.getElementById('custom-phone-box');
+            const input = document.getElementById('custom-phone-input');
+
+            if (selected === 'other') {
+                box.classList.remove('hidden');
+                input.required = true;
+            } else {
+                box.classList.add('hidden');
+                input.required = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', toggleCustomPhone);
+
 
     </script>
 @endsection

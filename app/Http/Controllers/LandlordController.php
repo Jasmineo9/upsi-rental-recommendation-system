@@ -43,6 +43,8 @@ class LandlordController extends Controller
             'image' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
             'image.required' => 'Please upload a cover photo for your property.',
             'custom_area.required_if' => 'Please enter the area / taman name.',
+            'contact_option' => ['required', 'in:default,other'],
+            'custom_phone' => ['required_if:contact_option,other', 'nullable', 'string', 'max:20'],
         ]);
 
         $imagePath = null;
@@ -62,6 +64,13 @@ class LandlordController extends Controller
         $mergedAmenities = array_merge($validated['amenities'] ?? [], $validated['custom_amenities'] ?? [], $customList);
         $amenities = array_values(array_unique(array_filter($mergedAmenities)));
 
+        if ($validated['contact_option'] === 'other' && !empty($validated['custom_phone'])) {
+            Auth::user()->update(['phone' => trim($validated['custom_phone'])]);
+        }
+
+        $finalPhone = ($validated['contact_option'] === 'other' && !empty($validated['custom_phone']))
+        ? trim($validated['custom_phone'])
+        : Auth::user()->phone;
 
         Listing::create([
             'landlord_id' => Auth::id(),
@@ -69,6 +78,7 @@ class LandlordController extends Controller
             'description' => $validated['description'] ?? null,
             'address' => $validated['address'],
             'area' => $finalArea,
+            'contact_phone' => $finalPhone,
             'price' => $validated['price'],
             'total_slots' => $validated['total_slots'],
             'available_slots' => $validated['available_slots'],
@@ -118,6 +128,9 @@ class LandlordController extends Controller
             'amenities' => ['nullable', 'array'],
             'custom_amenities' => ['nullable', 'array'],
             'image' => $imageRule,
+            'contact_option' => ['required', 'in:default,other'],
+            'custom_phone' => ['required_if:contact_option,other', 'nullable', 'string', 'max:20'],
+
         ], [
             'image.required' => 'Property photo is required. Please upload a picture.',
             'custom_area.required_if' => 'Please enter the area / taman name.',
@@ -142,11 +155,20 @@ class LandlordController extends Controller
             $listing->image_path = $request->file('image')->store('listings', 'public');
         }
 
+        if ($validated['contact_option'] === 'other' && !empty($validated['custom_phone'])) {
+            Auth::user()->update(['phone' => trim($validated['custom_phone'])]);
+        }
+
+        $finalPhone = ($validated['contact_option'] === 'other' && !empty($validated['custom_phone']))
+        ? trim($validated['custom_phone'])
+        : Auth::user()->phone;
+
         $listing->update([
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'address' => $validated['address'],
             'area' => $finalArea,
+            'contact_phone' => $finalPhone,
             'price' => $validated['price'],
             'total_slots' => $validated['total_slots'],
             'available_slots' => $validated['available_slots'],
