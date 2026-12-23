@@ -103,7 +103,7 @@
 
                     <div class="flex flex-wrap gap-3 w-full sm:w-auto">
                         @if ($displayPhone)
-                            <a href="https://wa.me{{ preg_replace('/[^0-9]/', '', $displayPhone) }}" target="_blank"
+                            <a href="https://wa.me/6{{ preg_replace('/[^0-9]/', '', $displayPhone) }}" target="_blank"
                                 class="flex-1 sm:flex-none text-center bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">
                                 Contact via WhatsApp
                             </a>
