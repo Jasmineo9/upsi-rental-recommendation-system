@@ -173,11 +173,18 @@
                             <span class="sidebar-text whitespace-nowrap">Notifications</span>
                         </a>
 
-                        <a href="{{ route('profile') }}"
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('profile') ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-100' }}">
+                        @php
+                            $profileUrl = ($role === 'admin' && Route::has('admin.profile')) 
+                                ? route('admin.profile') 
+                                : route('profile');
+                        @endphp
+
+                        <a href="{{ $profileUrl }}"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('profile*', 'admin.profile*') ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-100' }}">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                             <span class="sidebar-text whitespace-nowrap">My Profile</span>
                         </a>
+
                     </div>
                 </nav>
             
