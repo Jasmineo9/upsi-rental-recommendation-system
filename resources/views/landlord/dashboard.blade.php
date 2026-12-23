@@ -57,7 +57,7 @@
                         </div>
 
                         <div class="p-5">
-                            <p class="text-xs font-semibold text-blue-600 mb-1">{{ $listing->area }} • {{ $listing->campus }}</p>
+                            <p class="text-xs font-semibold text-blue-600 mb-1">{{ $listing->area }}</p>
                             <h3 class="font-bold text-lg text-gray-900 group-hover:text-blue-700 mb-2 line-clamp-1 transition">{{ $listing->title }}</h3>
                             <div class="flex items-baseline justify-between mb-1">
                                 <div>
