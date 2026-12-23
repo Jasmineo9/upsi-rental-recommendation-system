@@ -1,113 +1,239 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-200">
-    <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-100">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-900">Add New Property Listing</h1>
-            <p class="text-sm text-gray-500">Submit your rental house details for UKLK verification</p>
-        </div>
-        <a href="{{ route('landlord.dashboard') }}" class="text-sm font-semibold text-blue-700 hover:underline">← Back</a>
-    </div>
-
-    @if ($errors->any())
-        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm mb-6">
-            @foreach ($errors->all() as $error)
-                <div>• {{ $error }}</div>
-            @endforeach
-        </div>
-    @endif
-
-    <form action="{{ route('landlord.listings.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
-        @csrf
-
-        <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">Property Title</label>
-            <input type="text" name="title" value="{{ old('title') }}" placeholder="e.g. Double Storey Terrace House @ Taman Bahtera" required
-                class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    @php
+        $presetAreas = ['Proton City', 'Taman Bahtera', 'Taman Universiti', 'Taman Bernam'];
+        $presetAmenities = ['WiFi', 'Washing Machine', 'Refrigerator', 'Fully Furnished', 'Cooking Allowed', 'Water Heater', 'Air Conditioning', 'Parking Space'];
+        $oldAmenities = old('amenities', []);
+        $customAmenities = array_diff($oldAmenities, $presetAmenities);
+    @endphp
+    
+    <div class="max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-200">
+        <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-100">
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Area / Taman</label>
-                <select name="area" required class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
-                    <option value="Proton City" {{ old('area') == 'Proton City' ? 'selected' : '' }}>Proton City</option>
-                    <option value="Taman Bahtera" {{ old('area') == 'Taman Bahtera' ? 'selected' : '' }}>Taman Bahtera</option>
-                    <option value="Taman Universiti" {{ old('area') == 'Taman Universiti' ? 'selected' : '' }}>Taman Universiti</option>
-                    <option value="Taman Bernam" {{ old('area') == 'Taman Bernam' ? 'selected' : '' }}>Taman Bernam</option>
-                </select>
+                <h1 class="text-2xl font-bold text-gray-900">Add New Property Listing</h1>
+                <p class="text-sm text-gray-500">Submit your rental house details for UKLK verification</p>
             </div>
+            <a href="{{ route('landlord.dashboard') }}" class="text-sm font-semibold text-blue-700 hover:underline">← Back</a>
         </div>
 
-        <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">Full House Address</label>
-            <textarea name="address" rows="2" placeholder="No. 12, Jalan Bahtera 3, Taman Bahtera, 35900 Tanjong Malim, Perak" required
-                class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">{{ old('address') }}</textarea>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Monthly Rent (RM)</label>
-                <input type="number" step="0.01" name="price" value="{{ old('price') }}" placeholder="250" required
-                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Total Slots</label>
-                <input type="number" name="total_slots" value="{{ old('total_slots', 6) }}" min="1" required
-                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Available Slots</label>
-                <input type="number" name="available_slots" value="{{ old('available_slots', 6) }}" min="0" required
-                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Gender Preference</label>
-                <select name="gender_preference" required class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
-                    <option value="any">Any Gender</option>
-                    <option value="male">Male Only</option>
-                    <option value="female">Female Only</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- choose amenities-->
-        <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">Provided Amenities</label>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-sm">
-                @foreach (['WiFi', 'Washing Machine', 'Refrigerator', 'Fully Furnished', 'Cooking Allowed', 'Water Heater', 'Air Conditioning', 'Parking Space'] as $item)
-                    <label class="flex items-center gap-2 p-2.5 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
-                        <input type="checkbox" name="amenities[]" value="{{ $item }}" class="rounded text-blue-700">
-                        <span>{{ $item }}</span>
-                    </label>
+        @if ($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm mb-6">
+                @foreach ($errors->all() as $error)
+                    <div>• {{ $error }}</div>
                 @endforeach
             </div>
-        </div>
+        @endif
 
-        <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">Description & House Rules</label>
-            <textarea name="description" rows="3" placeholder="Describe room setup, deposit details, distance to bus stop, etc."
-                class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">{{ old('description') }}</textarea>
-        </div>
+        <form action="{{ route('landlord.listings.store') }}" method="POST" enctype="multipart/form-data" onsubmit="addCustomAmenity()" class="space-y-5">
+            @csrf
 
-        <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">Property Cover Photo</label>
-            <input type="file" name="image" accept="image/*"
-                class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm bg-gray-50">
-            <span class="text-xs text-gray-400">Accepted formats: JPG, PNG, WEBP (Max 2MB)</span>
-        </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Property Title</label>
+                <input type="text" name="title" value="{{ old('title') }}" placeholder="e.g. Double Storey Terrace House @ Taman Bahtera" required
+                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
+            </div>
 
-        <div class="pt-3 flex justify-end gap-3">
-            <a href="{{ route('landlord.dashboard') }}" class="px-5 py-2.5 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                Cancel
-            </a>
-            <button type="submit" class="px-6 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl text-sm shadow-sm transition">
-                Submit Listing
-            </button>
-        </div>
-    </form>
-</div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Area / Taman</label>
+                <select id="area-select" name="area" onchange="toggleCustomArea()" required
+                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
+                    @foreach ($presetAreas as $areaOption)
+                        <option value="{{ $areaOption }}" {{ old('area') == $areaOption ? 'selected' : '' }}>{{ $areaOption }}</option>
+                    @endforeach
+                    <option value="Other" {{ old('area') == 'Other' ? 'selected' : '' }}>Other (Specify below)</option>
+                </select>
+
+                <!-- custom area -->
+                <div id="custom-area-box" class="mt-2 {{ old('area') == 'Other' ? '' : 'hidden' }}">
+                    <input type="text" id="custom-area-input" name="custom_area" value="{{ old('custom_area') }}"
+                        placeholder="Enter Taman / Area name (e.g. Taman Slim Permai)"
+                        class="w-full px-3.5 py-2 bg-blue-50/50 border border-blue-300 rounded-xl text-sm focus:bg-white focus:outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Full House Address</label>
+                <textarea name="address" rows="2" placeholder="No. 12, Jalan Bahtera 3, Taman Bahtera, 35900 Tanjong Malim, Perak" required
+                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">{{ old('address') }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Monthly Rent (RM)</label>
+                    <input type="number" step="0.01" name="price" value="{{ old('price') }}" placeholder="250" required
+                        class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Total Slots</label>
+                    <input type="number" name="total_slots" value="{{ old('total_slots', 6) }}" min="1" required
+                        class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Available Slots</label>
+                    <input type="number" name="available_slots" value="{{ old('available_slots', 6) }}" min="0" required
+                        class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Gender Preference</label>
+                    <select name="gender_preference" required class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
+                        <option value="any">Any Gender</option>
+                        <option value="male">Male Only</option>
+                        <option value="female">Female Only</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- preset + custom amenities -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Provided Amenities</label>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-sm">
+                    @foreach ($presetAmenities as $item)
+                        <label class="flex items-center gap-2 p-2.5 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
+                            <input type="checkbox" name="amenities[]" value="{{ $item }}" {{ in_array($item, $oldAmenities) ? 'checked' : '' }} class="rounded text-blue-700">
+                            <span>{{ $item }}</span>
+                        </label>
+                    @endforeach
+                </div>
+
+                <!-- preset amenities-->
+                <div id="custom-amenities-list" class="flex flex-wrap gap-2 mb-2.5">
+                    @foreach ($customAmenities as $customItem)
+                        <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold px-3 py-1.5 rounded-lg">
+                            <input type="hidden" name="custom_amenities[]" value="{{ $customItem }}">
+                            <span>{{ $customItem }}</span>
+                            <button type="button" onclick="this.parentElement.remove()" class="text-blue-500 hover:text-red-600 font-bold">&times;</button>
+                        </span>
+                    @endforeach
+                </div>
+
+                <!-- custom amenities-->    
+                <div class="flex gap-2">
+                    <input type="text" id="new-amenity-input" placeholder="Add other amenity (e.g. Study Table, CCTV, Drying Rack)"
+                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomAmenity(); }"
+                        class="flex-1 px-3.5 py-2 border border-gray-300 rounded-xl text-sm">
+                    <button type="button" onclick="addCustomAmenity()"
+                        class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold rounded-xl text-xs border border-gray-300 transition">
+                        + Add Amenity
+                    </button>
+                </div>
+            </div>
+
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Description & House Rules</label>
+                <textarea name="description" rows="3" placeholder="Describe room setup, deposit details, distance to bus stop, etc."
+                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">{{ old('description') }}</textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Property Cover Photo <span class="text-red-600">*</span>
+                </label>
+                <input type="file" id="image-input" name="image" accept="image/*" required
+                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm bg-gray-50">
+                <span class="text-xs text-gray-400">Required • Large photos are automatically compressed before upload</span>
+            </div>
+
+            <div class="pt-3 flex justify-end gap-3">
+                <a href="{{ route('landlord.dashboard') }}" class="px-5 py-2.5 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl text-sm shadow-sm transition">
+                    Submit Listing
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function toggleCustomArea() {
+            const select = document.getElementById('area-select');
+            const box = document.getElementById('custom-area-box');
+            const input = document.getElementById('custom-area-input');
+            if (select.value === 'Other') {
+                box.classList.remove('hidden');
+                input.required = true;
+            } else {
+                box.classList.add('hidden');
+                input.required = false;
+            }
+        }
+
+        function addCustomAmenity() {
+            const input = document.getElementById('new-amenity-input');
+            const value = input.value.trim();
+            if (!value) return;
+
+            const container = document.getElementById('custom-amenities-list');
+            const tag = document.createElement('span');
+            tag.className = 'inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold px-3 py-1.5 rounded-lg';
+
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'custom_amenities[]';
+            hiddenInput.value = value;
+
+            const textSpan = document.createElement('span');
+            textSpan.textContent = value;
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'text-blue-500 hover:text-red-600 font-bold';
+            removeBtn.innerHTML = '×';
+            removeBtn.onclick = function() { tag.remove(); };
+
+            tag.appendChild(hiddenInput);
+            tag.appendChild(textSpan);
+            tag.appendChild(removeBtn);
+            container.appendChild(tag);
+
+            input.value = '';
+        }
+
+        document.addEventListener('DOMContentLoaded', toggleCustomArea);
+
+        // auto compress the picture if >800 KB
+        document.getElementById('image-input')?.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file || !file.type.startsWith('image/')) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxWidth = 1200;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    canvas.toBlob(function(blob) {
+                        const compressedFile = new File([blob], file.name.replace(/\.[^/.]+$/, "") + ".jpg", {
+                            type: 'image/jpeg',
+                            lastModified: Date.now()
+                        });
+                        const dataTransfer = new DataTransfer();
+                        dataTransfer.items.add(compressedFile);
+                        event.target.files = dataTransfer.files;
+                    }, 'image/jpeg', 0.8);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+    </script>
 @endsection

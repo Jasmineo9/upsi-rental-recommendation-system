@@ -42,9 +42,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/dashboard', [LandlordController::class, 'dashboard'])->name('dashboard');
         Route::get('/listings/create', [LandlordController::class, 'create'])->name('listings.create');
         Route::post('/listings', [LandlordController::class, 'store'])->name('listings.store');
-        Route::get('/listings/{listing}', [LandlordController::class, 'show'])->name('listings.show');
+        Route::get('/listings/{listing}/show', [LandlordController::class, 'show'])->name('listings.show');
         Route::get('/listings/{listing}/edit', [LandlordController::class, 'edit'])->name('listings.edit');
         Route::put('/listings/{listing}', [LandlordController::class, 'update'])->name('listings.update');
+        Route::delete('/listings/{listing}', [LandlordController::class, 'destroy'])->name('listings.destroy');
     });
 
     //5. admin
@@ -69,24 +70,6 @@ Route::middleware(['auth'])->group(function () {
         // 5. User Profiles
         Route::get('/users', [AdminController::class, 'userProfiles'])->name('users');
 
-    });
-
-    // only for testing phase, delete when all is done (for developer no need to login)
-    Route::get('/test-login/{role}', function ($role) {
-        $user = \App\Models\User::firstOrCreate(
-            ['role' => $role],
-            [
-                'name' => 'Test ' . ucfirst($role),
-                'email' => $role . '@test.com',
-                'identity_no' => 'TEST-' . strtoupper($role),
-                'phone' => '0123456789',
-                'password' => \Illuminate\Support\Facades\Hash::make('123456'),
-            ]
-        );
-
-        \Illuminate\Support\Facades\Auth::login($user);
-
-        return redirect()->route($role . '.dashboard');
     });
 
 });

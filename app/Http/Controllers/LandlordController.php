@@ -33,12 +33,16 @@ class LandlordController extends Controller
             'description' => ['nullable', 'string'],
             'address' => ['required', 'string'],
             'area' => ['required', 'string'],
+            'custom_area' => ['required_if:area,Other', 'nullable', 'string', 'max:100'],
             'price' => ['required', 'numeric', 'min:0'],
             'total_slots' => ['required', 'integer', 'min:1'],
             'available_slots' => ['required', 'integer', 'min:0', 'lte:total_slots'],
             'gender_preference' => ['required', 'in:male,female,any'],
             'amenities' => ['nullable', 'array'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'custom_amenities' => ['nullable', 'array'],
+            'image' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
+            'image.required' => 'Please upload a cover photo for your property.',
+            'custom_area.required_if' => 'Please enter the area / taman name.',
         ]);
 
         $imagePath = null;
@@ -46,17 +50,22 @@ class LandlordController extends Controller
             $imagePath = $request->file('image')->store('listings', 'public');
         }
 
+        $finalArea = $validated['area'] === 'Other' ? trim($validated['custom_area']) : $validated['area'];
+        $mergedAmenities = array_merge($validated['amenities'] ?? [], $validated['custom_amenities'] ?? []);
+        $amenities = array_values(array_unique(array_filter($mergedAmenities)));
+
+
         Listing::create([
             'landlord_id' => Auth::id(),
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'address' => $validated['address'],
-            'area' => $validated['area'],
+            'area' => $finalArea,
             'price' => $validated['price'],
             'total_slots' => $validated['total_slots'],
             'available_slots' => $validated['available_slots'],
             'gender_preference' => $validated['gender_preference'],
-            'amenities' => $validated['amenities'] ?? [],
+            'amenities' => $amenities,
             'image_path' => $imagePath,
             'status' => 'pending', 
         ]);
@@ -84,18 +93,31 @@ class LandlordController extends Controller
     {
         abort_if($listing->landlord_id !== Auth::id(), 403);
 
+        $imageRule = $listing->image_path
+            ? ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048']
+            : ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'];
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'address' => ['required', 'string'],
             'area' => ['required', 'string'],
+            'custom_area' => ['required_if:area,Other', 'nullable', 'string', 'max:100'],
             'price' => ['required', 'numeric', 'min:0'],
             'total_slots' => ['required', 'integer', 'min:1'],
             'available_slots' => ['required', 'integer', 'min:0', 'lte:total_slots'],
             'gender_preference' => ['required', 'in:male,female,any'],
             'amenities' => ['nullable', 'array'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'custom_amenities' => ['nullable', 'array'],
+            'image' => $imageRule,
+        ], [
+            'image.required' => 'Property photo is required. Please upload a picture.',
+            'custom_area.required_if' => 'Please enter the area / taman name.',
         ]);
+
+        $finalArea = $validated['area'] === 'Other' ? trim($validated['custom_area']) : $validated['area'];
+        $mergedAmenities = array_merge($validated['amenities'] ?? [], $validated['custom_amenities'] ?? []);
+        $amenities = array_values(array_unique(array_filter($mergedAmenities)));
 
         if ($request->hasFile('image')) {
             if ($listing->image_path) {
@@ -108,16 +130,16 @@ class LandlordController extends Controller
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'address' => $validated['address'],
-            'area' => $validated['area'],
+            'area' => $finalArea,
             'price' => $validated['price'],
             'total_slots' => $validated['total_slots'],
             'available_slots' => $validated['available_slots'],
             'gender_preference' => $validated['gender_preference'],
-            'amenities' => $validated['amenities'] ?? [],
+            'amenities' => $amenities,
             'image_path' => $listing->image_path,
         ]);
 
-        return redirect()->route('landlord.dashboard')
+        return redirect()->route('landlord.listings.show', $listing->id)
             ->with('success', 'Property listing updated successfully!');
     }
 

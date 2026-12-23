@@ -36,16 +36,17 @@
     @else
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach ($listings as $listing)
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between">
-                    <div>
-                        <div class="h-44 bg-slate-100 relative">
+                <div class="bg-white rounded-2xl shadow-sm hover:shadow-md hover:border-blue-300 border border-gray-200 overflow-hidden flex flex-col justify-between transition duration-200">
+                    <!-- click to enter the detail page -->
+                    <a href="{{ route('landlord.listings.show', $listing->id) }}" class="block group cursor-pointer flex-1">
+                        <div class="h-44 bg-slate-100 relative overflow-hidden">
                             @if ($listing->image_path)
-                                <img src="{{ asset('storage/' . $listing->image_path) }}" alt="{{ $listing->title }}" class="w-full h-full object-cover">
+                                <img src="{{ asset('storage/' . $listing->image_path) }}" alt="{{ $listing->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                             @else
                                 <div class="w-full h-full flex items-center justify-center text-gray-400 text-xs">No Photo Uploaded</div>
                             @endif
 
-                            <!-- 审核状态标签 -->
+                            <!-- inspection result label -->
                             @if ($listing->status === 'approved')
                                 <span class="absolute top-3 left-3 bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">Approved</span>
                             @elseif ($listing->status === 'rejected')
@@ -57,8 +58,8 @@
 
                         <div class="p-5">
                             <p class="text-xs font-semibold text-blue-600 mb-1">{{ $listing->area }} • {{ $listing->campus }}</p>
-                            <h3 class="font-bold text-lg text-gray-900 mb-2 line-clamp-1">{{ $listing->title }}</h3>
-                            <div class="flex items-baseline justify-between mb-3">
+                            <h3 class="font-bold text-lg text-gray-900 group-hover:text-blue-700 mb-2 line-clamp-1 transition">{{ $listing->title }}</h3>
+                            <div class="flex items-baseline justify-between mb-1">
                                 <div>
                                     <span class="text-xl font-extrabold text-blue-700">RM {{ number_format($listing->price, 0) }}</span>
                                     <span class="text-xs text-gray-500">/ month</span>
@@ -68,10 +69,11 @@
                                 </span>
                             </div>
                         </div>
-                    </div>
+                    </a>
 
+                    <!-- View Details / Edit / Delete -->
                     <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-between gap-2 text-xs font-semibold">
-                        <a href="{{ route('landlord.listings.show', $listing->id) }}" class="text-gray-700 hover:text-blue-700">View Details</a>
+                        <a href="{{ route('landlord.listings.show', $listing->id) }}" class="text-gray-700 hover:text-blue-700">View Details →</a>
                         <div class="flex items-center gap-3">
                             <a href="{{ route('landlord.listings.edit', $listing->id) }}" class="text-blue-700 hover:underline">Edit</a>
                             <form action="{{ route('landlord.listings.destroy', $listing->id) }}" method="POST" onsubmit="return confirm('Delete this listing?');">
@@ -83,6 +85,7 @@
                     </div>
                 </div>
             @endforeach
+
         </div>
     @endif
 @endsection
