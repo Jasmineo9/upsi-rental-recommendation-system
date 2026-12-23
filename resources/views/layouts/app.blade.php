@@ -5,11 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UPSI Off-Campus Rental System</title>
     <link rel="stylesheet" href="{{ asset('style.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body>
 
     <nav class="navbar">
-        <a href="{{ route('welcome') }}" class="brand">
+        @php
+            $homeRoute = route('welcome');
+            if (Auth::check()) {
+                $role = Auth::user()->role;
+                if ($role === 'student') {
+                    $homeRoute = route('student.dashboard');
+                } elseif ($role === 'landlord') {
+                    $homeRoute = route('landlord.dashboard');
+                } elseif ($role === 'admin') {
+                    $homeRoute = route('admin.dashboard');
+                }
+            }
+        @endphp
+
+        <a href="{{ $homeRoute }}" class="brand">
+
             <div class="logo-box">
                 <img src="{{ asset('images/upsi-logo.webp') }}" alt="UPSI Logo">
                 <div class="logo-divider"></div>

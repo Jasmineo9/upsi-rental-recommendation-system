@@ -30,8 +30,9 @@ Route::middleware(['auth'])->group(function () {
     // 3. Student 
     Route::prefix('student')->name('student.')->group(function () {
         Route::get('/dashboard', [StudentController::class, 'dashboard'])->name('dashboard');
+        Route::get('/listings/{listing}', [StudentController::class, 'show'])->name('listings.show');
         Route::get('/favorites', [StudentController::class, 'favorites'])->name('favorites');
-        Route::post('/favorites/{property}', [StudentController::class, 'toggleFavorite'])->name('favorites.toggle');
+        Route::post('/favorites/{listing}', [StudentController::class, 'toggleFavorite'])->name('favorites.toggle');
         Route::get('/preferences', [StudentController::class, 'preferences'])->name('preferences');
         Route::post('/preferences', [StudentController::class, 'savePreferences'])->name('preferences.save');
     });

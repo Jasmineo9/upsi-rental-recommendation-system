@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Welcome - UPSI Off-Campus Rental System</title>
     <link rel="stylesheet" href="{{ asset('style.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body>
 
