@@ -138,12 +138,46 @@ class AdminController extends Controller
         return view('admin.inspection-show', compact('listing'));
     }
 
-    // 5. User Profiles List (Landlords & Students)
-    public function userProfiles()
+    // 5. User Profiles List (All Profiles with search & filters)
+    public function userProfiles(Request $request)
     {
-        $landlords = User::where('role', 'landlord')->latest()->get();
-        $students  = User::where('role', 'student')->latest()->get();
+        $query = User::query();
 
-        return view('admin.users', compact('landlords', 'students'));
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('user_code', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('role') && $request->role !== 'all') {
+            $query->where('role', $request->role);
+        }
+
+        if ($request->filled('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+
+        $totalCount = $query->count();
+        $users = $query->orderBy('id', 'asc')->paginate(10)->withQueryString();
+
+        return view('admin.users', compact('users', 'totalCount'));
+    }
+
+    // 5. Update User Status (Verify / In Review / Suspend)
+    public function updateStatus(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:verified,pending,suspended,in_review'],
+        ]);
+
+        $user->update(['status' => $validated['status']]);
+
+        return back()->with(
+            'success',
+            "{$user->name}'s status updated to " . ucfirst(str_replace('_', ' ', $validated['status'])) . '.'
+        );
     }
 }

@@ -83,12 +83,16 @@ class AuthController extends Controller
 
         $validated = $request->validate($rules, $messages);
 
+        $isSiswaStudent = $validated['role'] === 'student'
+            && str_ends_with(strtolower($validated['email']), '@siswa.upsi.edu.my');
+
         User::create([
             'name' => strtoupper($validated['name']),
             'email' => $validated['email'],
             'identity_no' => $validated['identity_no'],
             'phone' => '+60' . ltrim($validated['phone'], '0'),
             'role' => $validated['role'],
+            'status' => $isSiswaStudent ? 'verified' : 'pending',
             'password' => Hash::make($validated['password']),
         ]);
 

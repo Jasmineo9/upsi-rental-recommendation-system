@@ -3,17 +3,22 @@
 @section('content')
 <style>
     .users-wrapper {
-        max-width: 1100px;
+        max-width: 1200px;
         margin: 0 auto;
         padding: 24px 16px;
     }
-    .users-header {
+    .profiles-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .profiles-header {
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 20px;
+        gap: 10px;
+        margin-bottom: 18px;
     }
     .users-title {
         font-size: 22px;
@@ -21,49 +26,38 @@
         color: #1f2937;
         margin: 0;
     }
-    .tab-group {
-        display: inline-flex;
-        background: #e5e7eb;
-        padding: 4px;
-        border-radius: 10px;
-        gap: 4px;
-    }
-    .tab-btn {
-        border: none;
-        background: transparent;
-        padding: 8px 18px;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        color: #4b5563;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-    }
-    .tab-btn.active {
-        background: #ffffff;
+    .user-count-badge {
+        background: #eff6ff;
         color: #1d4ed8;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    }
-    .tab-badge {
-        background: #d1d5db;
-        color: #374151;
         font-size: 12px;
-        padding: 2px 8px;
+        font-weight: 600;
+        padding: 4px 10px;
         border-radius: 999px;
     }
-    .tab-btn.active .tab-badge {
-        background: #dbeafe;
-        color: #1d4ed8;
+    .filters-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
     }
-    .table-card {
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 12px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-        overflow: hidden;
+    .filters-bar input[type="text"] {
+        flex: 1;
+        min-width: 240px;
+        max-width: 340px;
+        padding: 9px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+    .filters-bar select {
+        padding: 9px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+        background: #fff;
+        color: #1e3a8a;
+        font-weight: 600;
+        cursor: pointer;
     }
     .table-responsive {
         width: 100%;
@@ -76,21 +70,25 @@
     }
     .modern-table thead {
         background: #f8fafc;
+        border-top: 1px solid #e5e7eb;
         border-bottom: 1px solid #e5e7eb;
     }
     .modern-table th {
-        padding: 14px 18px;
+        padding: 12px 14px;
         font-size: 12px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.04em;
         color: #64748b;
+        white-space: nowrap;
     }
     .modern-table td {
-        padding: 14px 18px;
+        padding: 14px;
         font-size: 14px;
         color: #1f2937;
         border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+        white-space: nowrap;
     }
     .modern-table tbody tr:last-child td {
         border-bottom: none;
@@ -98,110 +96,263 @@
     .modern-table tbody tr:hover {
         background: #f8fafc;
     }
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+    }
+    .status-verified { background: #dcfce7; color: #15803d; }
+    .status-verified .status-dot { background: #16a34a; }
+    .status-pending { background: #fef3c7; color: #b45309; }
+    .status-pending .status-dot { background: #d97706; }
+    .status-suspended { background: #fee2e2; color: #b91c1c; }
+    .status-suspended .status-dot { background: #dc2626; }
+    .status-in_review { background: #e0f2fe; color: #0369a1; }
+    .status-in_review .status-dot { background: #0284c7; }
+    .action-btns {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
+    .btn-action {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        background: #fff;
+        transition: opacity 0.15s ease;
+    }
+    .btn-action:hover { opacity: 0.85; }
+    .btn-verify { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .btn-suspend { background: #fff5f5; color: #b91c1c; border-color: #fecaca; }
+    .btn-review { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
     .empty-state {
         padding: 40px 20px;
         text-align: center;
         color: #6b7280;
         font-size: 14px;
     }
-    .tab-panel {
-        display: none;
+    .profiles-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 16px;
+        font-size: 13px;
+        color: #6b7280;
     }
-    .tab-panel.active {
+
+    .action-dropdown {
+        position: relative;
+        display: inline-block;
+    }
+    .dropdown-toggle-btn {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #1f2937;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .dropdown-toggle-btn:hover {
+        background: #f8fafc;
+        border-color: #9ca3af;
+    }
+    .dropdown-menu-list {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        min-width: 140px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        z-index: 50;
+        padding: 4px;
+    }
+    .action-dropdown.open .dropdown-menu-list {
         display: block;
     }
+    .dropdown-item-btn {
+        width: 100%;
+        text-align: left;
+        padding: 8px 10px;
+        border: none;
+        background: transparent;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: block;
+    }
+    .dropdown-item-btn:hover {
+        background: #f3f4f6;
+    }
+    .item-verify { color: #1d4ed8; }
+    .item-review { color: #0369a1; }
+    .item-suspend { color: #b91c1c; }
+
 </style>
 
 <div class="users-wrapper">
-    <div class="users-header">
-        <h3 class="users-title">User Profiles</h3>
-
-        <div class="tab-group">
-            <button type="button" class="tab-btn active" onclick="switchTab(event, 'landlords-panel')">
-                Landlords <span class="tab-badge">{{ $landlords->count() }}</span>
-            </button>
-            <button type="button" class="tab-btn" onclick="switchTab(event, 'students-panel')">
-                Students <span class="tab-badge">{{ $students->count() }}</span>
-            </button>
+    <div class="profiles-card">
+        <div class="profiles-header">
+            <h3 class="users-title">All profiles</h3>
+            <span class="user-count-badge">{{ number_format($totalCount) }} users</span>
         </div>
-    </div>
 
-    <!-- Landlords Tab -->
-    <div id="landlords-panel" class="tab-panel active">
-        <div class="table-card">
-            <div class="table-responsive">
-                <table class="modern-table">
-                    <thead>
+        @if (session('success'))
+            <div class="alert-success" style="margin-bottom: 16px;">{{ session('success') }}</div>
+        @endif
+
+        <form method="GET" action="{{ route('admin.users') }}" class="filters-bar">
+            <input
+                type="text"
+                name="search"
+                value="{{ request('search') }}"
+                placeholder="Search by name, email, or user ID"
+            >
+
+            <select name="role" onchange="this.form.submit()">
+                <option value="all" {{ request('role', 'all') === 'all' ? 'selected' : '' }}>All roles</option>
+                <option value="student" {{ request('role') === 'student' ? 'selected' : '' }}>Student</option>
+                <option value="landlord" {{ request('role') === 'landlord' ? 'selected' : '' }}>Landlord</option>
+                <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>UKLK Staff</option>
+            </select>
+
+            <select name="status" onchange="this.form.submit()">
+                <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>All statuses</option>
+                <option value="verified" {{ request('status') === 'verified' ? 'selected' : '' }}>Verified</option>
+                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
+                <option value="in_review" {{ request('status') === 'in_review' ? 'selected' : '' }}>In Review</option>
+                <option value="suspended" {{ request('status') === 'suspended' ? 'selected' : '' }}>Suspended</option>
+            </select>
+
+            <button type="submit" class="btn-action btn-verify">Filter</button>
+        </form>
+
+        <div class="table-responsive">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Matric/IC No.</th>
+                        <th>Account Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($users as $user)
                         <tr>
-                            <th>#</th>
-                            <th>Full Name</th>
-                            <th>IC Number</th>
-                            <th>Email</th>
-                            <th>Phone</th>
+                            <td>{{ $user->user_code ?? 'U-' . (1000 + $user->id) }}</td>
+                            <td style="font-weight: 600; color: #111827;">{{ $user->name }}</td>
+                            <td>{{ $user->email }}</td>
+                            <td>{{ $user->role === 'admin' ? 'UKLK Staff' : ucfirst($user->role) }}</td>
+                            <td>{{ $user->masked_identity }}</td>
+                            <td>
+                                @php
+                                    $statusLabel = ucfirst(str_replace('_', ' ', $user->status));
+                                @endphp
+                                <span class="status-pill status-{{ $user->status }}">
+                                    <span class="status-dot"></span>
+                                    {{ $statusLabel }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-dropdown">
+                                    <button type="button" class="dropdown-toggle-btn" onclick="toggleActionMenu(event, this)">
+                                        Choose &#9662;
+                                    </button>
+                                    <div class="dropdown-menu-list">
+                                        @if ($user->status !== 'verified')
+                                            <form method="POST" action="{{ route('admin.users.status', $user) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="verified">
+                                                <button type="submit" class="dropdown-item-btn item-verify">Verify</button>
+                                            </form>
+                                        @endif
+
+                                        @if ($user->status !== 'in_review')
+                                            <form method="POST" action="{{ route('admin.users.status', $user) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="in_review">
+                                                <button type="submit" class="dropdown-item-btn item-review">In Review</button>
+                                            </form>
+                                        @endif
+
+                                        @if ($user->status !== 'suspended')
+                                            <form method="POST" action="{{ route('admin.users.status', $user) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="suspended">
+                                                <button type="submit" class="dropdown-item-btn item-suspend">Suspend</button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                </div>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($landlords as $index => $landlord)
-                            <tr>
-                                <td>{{ $index + 1 }}</td>
-                                <td style="font-weight: 600;">{{ $landlord->name }}</td>
-                                <td>{{ $landlord->ic_number ?? '-' }}</td>
-                                <td>{{ $landlord->email }}</td>
-                                <td>{{ $landlord->phone_number ?? '-' }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="empty-state">No landlords registered yet.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="empty-state">No user profiles found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="profiles-footer">
+            <div>
+                Showing {{ $users->firstItem() ?? 0 }}–{{ $users->lastItem() ?? 0 }} of {{ number_format($users->total()) }} users
             </div>
-        </div>
-    </div>
-
-    <!-- Students Tab -->
-    <div id="students-panel" class="tab-panel">
-        <div class="table-card">
-            <div class="table-responsive">
-                <table class="modern-table">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Full Name</th>
-                            <th>IC Number</th>
-                            <th>Email</th>
-                            <th>Phone</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($students as $index => $student)
-                            <tr>
-                                <td>{{ $index + 1 }}</td>
-                                <td style="font-weight: 600;">{{ $student->name }}</td>
-                                <td>{{ $student->ic_number ?? '-' }}</td>
-                                <td>{{ $student->email }}</td>
-                                <td>{{ $student->phone_number ?? '-' }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="empty-state">No students registered yet.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div>
+                {{ $users->links() }}
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    function switchTab(event, panelId) {
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+    function toggleActionMenu(event, btn) {
+        event.stopPropagation();
+        const dropdown = btn.closest('.action-dropdown');
+        const isOpen = dropdown.classList.contains('open');
 
-        event.currentTarget.classList.add('active');
-        document.getElementById(panelId).classList.add('active');
+        document.querySelectorAll('.action-dropdown.open').forEach(el => {
+            el.classList.remove('open');
+        });
+
+        if (!isOpen) {
+            dropdown.classList.add('open');
+        }
     }
+
+    document.addEventListener('click', function () {
+        document.querySelectorAll('.action-dropdown.open').forEach(el => {
+            el.classList.remove('open');
+        });
+    });
 </script>
+
 @endsection

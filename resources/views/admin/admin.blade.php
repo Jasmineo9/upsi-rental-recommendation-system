@@ -35,12 +35,12 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('admin.users') ? 'active' : '' }}" href="{{ route('admin.users') }}">
+                    <a class="nav-link {{ request()->routeIs('admin.profiles*') ? 'active' : '' }}" href="{{ route('admin.profiles') }}">
                         <i class="bi bi-people me-2"></i> User Profiles
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('admin.profile*') ? 'active' : '' }}" href="{{ route('admin.profile') }}">
+                    <a class="nav-link {{ request()->routeIs('admin.profile*') && !request()->routeIs('admin.profiles*') ? 'active' : '' }}" href="{{ route('admin.profile') }}">
                         <i class="bi bi-person-circle me-2"></i> Admin Profile
                     </a>
                 </li>

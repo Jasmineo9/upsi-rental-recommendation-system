@@ -69,7 +69,8 @@ Route::middleware(['auth'])->group(function () {
 
         // 5. User Profiles
         Route::get('/users', [AdminController::class, 'userProfiles'])->name('users');
-
+        Route::patch('/users/{user}/status', [AdminController::class, 'updateStatus'])->name('users.status');
+    
     });
 
 });
