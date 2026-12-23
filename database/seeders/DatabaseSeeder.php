@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'identity_no' => 'D20231100001',
+            // 'role' => 'student', // uncomment if your users table requires role
         ]);
     }
 }
