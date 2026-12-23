@@ -6,9 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Listing extends Model
 {
-    protected $fillable = ['landlord_id', 'title', 'address', 'price', 'status'];
+    protected $fillable = ['landlord_id', 'title', 'description', 'address', 'area',
+        'price', 'total_slots', 'available_slots', 'gender_preference',
+        'amenities', 'image_path', 'status', 'is_verified', 'approved_by', 'approved_at'];
 
-    public function landlord()
+    protected $casts = [
+        'amenities' => 'array',
+    ];
+    
+        public function landlord()
     {
         return $this->belongsTo(User::class, 'landlord_id');
     }
