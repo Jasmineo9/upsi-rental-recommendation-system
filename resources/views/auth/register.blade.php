@@ -1,6 +1,62 @@
 @extends('layouts.app')
 
 @section('content')
+    <style>
+        .phone-input-group {
+            display: flex;
+            align-items: center;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .phone-input-group:focus-within {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .phone-prefix {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 12px;
+            background: #f3f4f6;
+            border-right: 1px solid #d1d5db;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .flag-icon {
+            width: 20px;
+            height: auto;
+            border-radius: 2px;
+        }
+
+        .phone-input-group input {
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            flex: 1;
+            padding: 10px 12px;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .field-error {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .is-invalid {
+            border-color: #dc2626 !important;
+        }
+    </style>
+
     <div class="auth-box">
         <h2>Create New Account</h2>
         <p class="subtitle">Register as Student, Landlord, or UKLK Staff</p>
@@ -19,7 +75,6 @@
             <input type="hidden" id="role" name="role" value="{{ old('role', 'student') }}">
             <div class="form-group">
                 <label for="role">Register As</label>
-                
                 <div class="role-buttons">
                     <button type="button" class="role-btn" id="btn-student" onclick="selectRole('student')">
                         Student
@@ -35,27 +90,76 @@
 
             <div class="form-group">
                 <label for="name">Full Name</label>
-                <input type="text" id="name" name="name" class="form-control" value="{{ old('name') }}" placeholder="e.g. Ahmad Bin Ali" required>
+                <input type="text" id="name" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="e.g. Ahmad Bin Ali" required>
+                @error('name')
+                    <span class="field-error">{{ $message }}</span>
+                @enderror
             </div>
 
             <div class="form-group">
-                <label for="matric no" id="identity_label">Matric No</label>
-                <input type="text" id="identity_no" name="identity_no" class="form-control" value="{{ old('identity_no') }}" placeholder="e.g. D20231100001" required>
+                <label for="identity_no" id="identity_label">Matric No</label>
+                <input
+                    type="text"
+                    id="identity_no"
+                    name="identity_no"
+                    class="form-control @error('identity_no') is-invalid @enderror"
+                    value="{{ old('identity_no') }}"
+                    placeholder="e.g. D20231100001"
+                    maxlength="15"
+                    required
+                >
+                <small id="identity_hint" style="color:#6b7280; font-size:12px;">Maximum 15 characters</small>
+                @error('identity_no')
+                    <span class="field-error">{{ $message }}</span>
+                @enderror
             </div>
 
             <div class="form-group">
                 <label for="email">Email Address</label>
-                <input type="email" id="email" name="email" class="form-control" value="{{ old('email') }}" placeholder="example@siswa.upsi.edu.my" required>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="form-control @error('email') is-invalid @enderror"
+                    value="{{ old('email') }}"
+                    placeholder="example@siswa.upsi.edu.my"
+                    required
+                >
+                <small id="email_hint" style="color:#6b7280; font-size:12px;">Must use @siswa.upsi.edu.my email</small>
+                @error('email')
+                    <span class="field-error">{{ $message }}</span>
+                @enderror
             </div>
 
             <div class="form-group">
                 <label for="phone">Phone Number</label>
-                <input type="text" id="phone" name="phone" class="form-control" value="{{ old('phone') }}" placeholder="e.g. 0123456789" required>
+                <div class="phone-input-group @error('phone') is-invalid @enderror">
+                    <span class="phone-prefix">
+                        <img src="https://flagcdn.com/w20/my.png" alt="MY" class="flag-icon">
+                        +60
+                    </span>
+                    <input
+                        type="text"
+                        id="phone"
+                        name="phone"
+                        value="{{ old('phone') }}"
+                        placeholder="e.g. 123456789"
+                        maxlength="10"
+                        inputmode="numeric"
+                        required
+                    >
+                </div>
+                @error('phone')
+                    <span class="field-error">{{ $message }}</span>
+                @enderror
             </div>
 
             <div class="form-group">
                 <label for="password">Password (Min 6 characters)</label>
-                <input type="password" id="password" name="password" class="form-control" placeholder="Create a password" required>
+                <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Create a password" required>
+                @error('password')
+                    <span class="field-error">{{ $message }}</span>
+                @enderror
             </div>
 
             <div class="form-group">
@@ -80,21 +184,53 @@
             document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById('btn-' + role).classList.add('active');
 
-            const label = document.getElementById('identity_label');
-            const input = document.getElementById('identity_no');
+            const idLabel = document.getElementById('identity_label');
+            const idInput = document.getElementById('identity_no');
+            const idHint = document.getElementById('identity_hint');
 
-            if (role === 'landlord' || role === 'admin') {
-                label.innerText = 'IC Number';
-                input.placeholder = 'e.g. 850101-08-5566';
+            const emailInput = document.getElementById('email');
+            const emailHint = document.getElementById('email_hint');
+
+            if (role === 'landlord') {
+                idLabel.innerText = 'IC Number';
+                idInput.placeholder = 'e.g. 850101-08-5566';
+                idInput.maxLength = 14;
+                idHint.innerText = 'Must be exactly 14 characters (including hyphens, e.g. 850101-08-5566)';
+
+                emailInput.placeholder = 'example@gmail.com';
+                emailHint.innerText = 'Use a valid email address';
+            } else if (role === 'admin') {
+                idLabel.innerText = 'IC Number';
+                idInput.placeholder = 'e.g. 850101-08-5566';
+                idInput.maxLength = 14;
+                idHint.innerText = 'Must be exactly 14 characters (including hyphens, e.g. 850101-08-5566)';
+
+                emailInput.placeholder = 'example@staff.upsi.edu.my';
+                emailHint.innerText = 'Must use a upsi.edu.my email';
             } else {
-                label.innerText = 'Matric No';
-                input.placeholder = 'e.g. D20231100001';
+                idLabel.innerText = 'Matric No';
+                idInput.placeholder = 'e.g. D20231100001';
+                idInput.maxLength = 15;
+                idHint.innerText = 'Maximum 15 characters';
+
+                emailInput.placeholder = 'example@siswa.upsi.edu.my';
+                emailHint.innerText = 'Must use @siswa.upsi.edu.my email';
             }
         }
-        
+
         document.addEventListener('DOMContentLoaded', function() {
             const currentRole = document.getElementById('role').value || 'student';
             selectRole(currentRole);
+
+            const phoneInput = document.getElementById('phone');
+            phoneInput.addEventListener('input', function () {
+                let val = this.value.replace(/\D/g, '');
+                if (val.startsWith('0')) {
+                    val = val.substring(1);
+                }
+                const maxLen = val.startsWith('11') ? 10 : 9;
+                this.value = val.slice(0, maxLen);
+            });
         });
     </script>
 @endsection
