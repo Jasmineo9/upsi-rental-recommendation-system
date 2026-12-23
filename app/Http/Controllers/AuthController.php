@@ -83,7 +83,7 @@ class AuthController extends Controller
         $validated = $request->validate($rules, $messages);
 
         User::create([
-            'name' => $validated['name'],
+            'name' => strtoupper($validated['name']),
             'email' => $validated['email'],
             'identity_no' => $validated['identity_no'],
             'phone' => '+60' . ltrim($validated['phone'], '0'),
