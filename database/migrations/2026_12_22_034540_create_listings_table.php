@@ -11,9 +11,19 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('landlord_id')->constrained('users')->onDelete('cascade');
             $table->string('title');
+            $table->text('description')->nullable();
             $table->text('address');
-            $table->decimal('price', 8, 2);
+            $table->string('area')->nullable();   
+            $table->decimal('price', 8, 2);       
+            $table->integer('total_slots')->default(1);
+            $table->integer('available_slots')->default(1);
+            $table->enum('gender_preference', ['male', 'female', 'any'])->default('any');
+            $table->json('amenities')->nullable();
+            $table->string('image_path')->nullable();
             $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->boolean('is_verified')->default(false);
+            $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('approved_at')->nullable();
             $table->timestamps();
         });
     }
