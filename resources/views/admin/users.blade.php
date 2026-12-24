@@ -39,6 +39,7 @@
         flex-wrap: wrap;
         gap: 12px;
         margin-bottom: 20px;
+        align-items: center;
     }
     .filters-bar input[type="text"] {
         flex: 1;
@@ -58,6 +59,23 @@
         color: #1e3a8a;
         font-weight: 600;
         cursor: pointer;
+    }
+    .btn-reset {
+        padding: 9px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        transition: background 0.15s ease;
+    }
+    .btn-reset:hover {
+        background: #f1f5f9;
+        color: #0f172a;
     }
     .table-responsive {
         width: 100%;
@@ -96,6 +114,34 @@
     .modern-table tbody tr:hover {
         background: #f8fafc;
     }
+    .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        flex-shrink: 0;
+    }
+    .user-avatar-fallback {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #dbeafe;
+        color: #1d4ed8;
+        font-size: 14px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #bfdbfe;
+        flex-shrink: 0;
+    }
     .status-pill {
         display: inline-flex;
         align-items: center;
@@ -118,13 +164,8 @@
     .status-suspended .status-dot { background: #dc2626; }
     .status-in_review { background: #e0f2fe; color: #0369a1; }
     .status-in_review .status-dot { background: #0284c7; }
-    .action-btns {
-        display: flex;
-        gap: 6px;
-        align-items: center;
-    }
     .btn-action {
-        padding: 6px 12px;
+        padding: 9px 14px;
         border-radius: 6px;
         font-size: 12px;
         font-weight: 600;
@@ -135,8 +176,6 @@
     }
     .btn-action:hover { opacity: 0.85; }
     .btn-verify { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
-    .btn-suspend { background: #fff5f5; color: #b91c1c; border-color: #fecaca; }
-    .btn-review { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
     .empty-state {
         padding: 40px 20px;
         text-align: center;
@@ -151,7 +190,6 @@
         font-size: 13px;
         color: #6b7280;
     }
-
     .action-dropdown {
         position: relative;
         display: inline-block;
@@ -207,7 +245,6 @@
     .item-verify { color: #1d4ed8; }
     .item-review { color: #0369a1; }
     .item-suspend { color: #b91c1c; }
-
 </style>
 
 <div class="users-wrapper">
@@ -245,6 +282,7 @@
             </select>
 
             <button type="submit" class="btn-action btn-verify">Filter</button>
+            <a href="{{ route('admin.users') }}" class="btn-reset">Reset</a>
         </form>
 
         <div class="table-responsive">
@@ -264,7 +302,20 @@
                     @forelse ($users as $user)
                         <tr>
                             <td>{{ $user->user_code ?? 'U-' . (1000 + $user->id) }}</td>
-                            <td style="font-weight: 600; color: #111827;">{{ $user->name }}</td>
+                            <td>
+                                <div class="user-cell">
+                                    @if (!empty($user->profile_picture))
+                                        <img src="{{ asset('storage/' . $user->profile_picture) }}"
+                                             alt="{{ $user->name }}"
+                                             class="user-avatar">
+                                    @else
+                                        <div class="user-avatar-fallback">
+                                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                                        </div>
+                                    @endif
+                                    <span style="font-weight: 600; color: #111827;">{{ $user->name }}</span>
+                                </div>
+                            </td>
                             <td>{{ $user->email }}</td>
                             <td>{{ $user->role === 'admin' ? 'UKLK Staff' : ucfirst($user->role) }}</td>
                             <td>{{ $user->masked_identity }}</td>
@@ -354,5 +405,4 @@
         });
     });
 </script>
-
 @endsection
