@@ -73,6 +73,15 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/users', [AdminController::class, 'userProfiles'])->name('users');
         Route::patch('/users/{user}/status', [AdminController::class, 'updateStatus'])->name('users.status');
     
+        // Combined Inspections & Pending Approvals (UPSI Housing two-column layout)
+        Route::get('/inspections', [AdminController::class, 'inspections'])->name('inspections');
+
+        // Dedicated Inspection Details page (with photo, landlord info & form)
+        Route::get('/inspections/{listing}', [AdminController::class, 'inspectionShow'])->name('inspections.show');
+        Route::post('/inspections/{listing}', [AdminController::class, 'inspectionStore'])->name('inspections.store');
+
+        // Approval Records page (Approved / Rejected history)
+        Route::get('/approval-records', [AdminController::class, 'approvalRecords'])->name('approvals.records');
     });
 
 });
