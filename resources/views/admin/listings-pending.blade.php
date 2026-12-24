@@ -3,7 +3,7 @@
 @section('content')
 <style>
     .pending-wrapper {
-        max-width: 1140px;
+        max-width: 1180px;
         margin: 0 auto;
         padding: 24px 16px;
     }
@@ -16,14 +16,19 @@
         margin-bottom: 20px;
     }
     .pending-title {
-        font-size: 22px;
+        font-size: 24px;
         font-weight: 700;
-        color: #1f2937;
+        color: #0f172a;
         margin: 0;
     }
+    .pending-subtitle {
+        font-size: 13px;
+        color: #64748b;
+        margin: 4px 0 0 0;
+    }
     .pending-count-badge {
-        background: #dbeafe;
-        color: #1d4ed8;
+        background: #fef3c7;
+        color: #92400e;
         font-size: 13px;
         font-weight: 600;
         padding: 6px 14px;
@@ -49,8 +54,8 @@
     .table-card {
         background: #ffffff;
         border: 1px solid #e5e7eb;
-        border-radius: 12px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        border-radius: 14px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
         overflow: hidden;
     }
     .table-responsive {
@@ -67,8 +72,8 @@
         border-bottom: 1px solid #e5e7eb;
     }
     .modern-table th {
-        padding: 14px 18px;
-        font-size: 12px;
+        padding: 13px 18px;
+        font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.05em;
@@ -96,22 +101,11 @@
         font-weight: 600;
         white-space: nowrap;
     }
-    .badge-pending {
-        background: #fef3c7;
-        color: #b45309;
-    }
-    .badge-passed {
-        background: #dcfce7;
-        color: #15803d;
-    }
-    .badge-warning {
-        background: #ffedd5;
-        color: #c2410c;
-    }
-    .badge-failed {
-        background: #fee2e2;
-        color: #b91c1c;
-    }
+    .badge-pending { background: #fef3c7; color: #b45309; }
+    .badge-passed  { background: #dcfce7; color: #15803d; }
+    .badge-warning { background: #ffedd5; color: #c2410c; }
+    .badge-failed  { background: #fee2e2; color: #b91c1c; }
+
     .action-group {
         display: flex;
         align-items: center;
@@ -119,7 +113,7 @@
         flex-wrap: nowrap;
     }
     .btn-action {
-        padding: 7px 12px;
+        padding: 7px 13px;
         border-radius: 7px;
         font-size: 13px;
         font-weight: 600;
@@ -129,28 +123,13 @@
         white-space: nowrap;
         display: inline-flex;
         align-items: center;
-        transition: opacity 0.2s ease;
+        transition: opacity 0.15s ease;
     }
-    .btn-action:hover {
-        opacity: 0.9;
-    }
-    .btn-inspect {
-        background: #2563eb;
-        color: #ffffff;
-    }
-    .btn-view {
-        background: #e0f2fe;
-        color: #0369a1;
-    }
-    .btn-approve {
-        background: #16a34a;
-        color: #ffffff;
-    }
-    .btn-disabled {
-        background: #e5e7eb;
-        color: #9ca3af;
-        cursor: not-allowed;
-    }
+    .btn-action:hover { opacity: 0.9; }
+    .btn-inspect  { background: #2563eb; color: #ffffff; }
+    .btn-view     { background: #e0f2fe; color: #0369a1; }
+    .btn-approve  { background: #16a34a; color: #ffffff; }
+    .btn-disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
     .empty-state {
         padding: 44px 20px;
         text-align: center;
@@ -161,7 +140,10 @@
 
 <div class="pending-wrapper">
     <div class="pending-header">
-        <h3 class="pending-title">Pending Rental Listings</h3>
+        <div>
+            <h3 class="pending-title">Pending Rental Listings</h3>
+            <p class="pending-subtitle">Review submitted listings and proceed to inspection or approval.</p>
+        </div>
         <span class="pending-count-badge">{{ $listings->count() }} Pending</span>
     </div>
 
@@ -186,15 +168,23 @@
                 </thead>
                 <tbody>
                     @forelse($listings as $listing)
+                        @php
+                            $res = optional($listing->inspection)->result;
+                            $badgeClass = $res === 'Passed' ? 'badge-passed' : ($res === 'Failed' ? 'badge-failed' : ($res ? 'badge-warning' : 'badge-pending'));
+                            $statusText = $res ?? 'Not Inspected';
+                        @endphp
                         <tr>
                             <td>
                                 <div style="font-weight: 600; color: #111827;">{{ $listing->title }}</div>
-                                @if(!empty($listing->address))
-                                    <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">{{ $listing->address }}</div>
-                                @endif
+                                <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">
+                                    R-{{ str_pad($listing->id, 4, '0', STR_PAD_LEFT) }}
+                                    @if(!empty($listing->address))
+                                        &middot; {{ $listing->address }}
+                                    @endif
+                                </div>
                             </td>
                             <td>
-                                <div>{{ $listing->landlord->name ?? 'N/A' }}</div>
+                                <div>{{ $listing->landlord->name ?? $listing->user->name ?? 'N/A' }}</div>
                                 @if(!empty($listing->landlord->phone_number))
                                     <div style="font-size: 12px; color: #6b7280;">{{ $listing->landlord->phone_number }}</div>
                                 @endif
@@ -203,15 +193,7 @@
                                 RM {{ number_format($listing->price ?? $listing->monthly_rent ?? 0, 2) }}
                             </td>
                             <td>
-                                @if($listing->inspection)
-                                    @php
-                                        $res = $listing->inspection->result;
-                                        $badgeClass = $res === 'Passed' ? 'badge-passed' : ($res === 'Failed' ? 'badge-failed' : 'badge-warning');
-                                    @endphp
-                                    <span class="status-badge {{ $badgeClass }}">{{ $res }}</span>
-                                @else
-                                    <span class="status-badge badge-pending">Not Inspected</span>
-                                @endif
+                                <span class="status-badge {{ $badgeClass }}">{{ $statusText }}</span>
                             </td>
                             <td>
                                 <div class="action-group">
