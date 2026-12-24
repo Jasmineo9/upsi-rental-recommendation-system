@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Listing;
 use App\Notifications\ListingStatusNotification;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
@@ -58,8 +59,27 @@ class NotificationController extends Controller
         $notification = Auth::user()->notifications()->findOrFail($id);
         $notification->markAsRead();
 
+        if (Auth::user()->role === 'landlord') {
+            return redirect()->route('notifications.show', $notification->id);
+        }
+
         $link = $notification->data['link'] ?? null;
 
         return $link ? redirect($link) : back();
+    }
+
+    //show landlord own notification detail page
+    public function show($id)
+    {
+        $notification = Auth::user()->notifications()->findOrFail($id);
+        $notification->markAsRead();
+
+        $link = $notification->data['link'] ?? '';
+        $listing = null;
+        if (preg_match('/listings\/(\d+)/', $link, $matches)) {
+            $listing = Listing::find($matches[1]);
+        }
+
+        return view('notifications.show', compact('notification', 'listing'));
     }
 }

@@ -23,4 +23,10 @@ class Listing extends Model
     {
         return $this->hasOne(Inspection::class);
     }
+
+    public function inspections()
+    {
+        return $this->hasMany(Inspection::class, 'listing_id');
+    }
+
 }
