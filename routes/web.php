@@ -50,8 +50,10 @@ Route::middleware(['auth'])->group(function () {
 
     //5. admin
     Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
-        // 2. Dashboard
+
+        // 2. Dashboard & Analytics Export
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/dashboard/export', [AdminController::class, 'exportAnalytics'])->name('dashboard.export');
 
         // 1. Admin Profile
         Route::get('/profile', [AdminController::class, 'profile'])->name('profile');

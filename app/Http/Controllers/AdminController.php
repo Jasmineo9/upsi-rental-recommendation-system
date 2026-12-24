@@ -11,20 +11,172 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
-    // 2. Admin Dashboard
-    public function dashboard()
+    // 2. Admin Dashboard (KPIs, Area Overview, Distance Filter, Monthly Registrations)
+    public function dashboard(Request $request)
     {
         $totalStudents    = User::where('role', 'student')->count();
         $totalLandlords   = User::where('role', 'landlord')->count();
         $approvedListings = Listing::where('status', 'approved')->count();
         $pendingListings  = Listing::where('status', 'pending')->count();
 
+        // Filters
+        $distanceFilter = $request->input('distance', 'all'); // all | walking | bus_route
+        $selectedYear   = (int) $request->input('year', now()->year);
+
+        // Listings query for Map & Area Overview
+        $listingsQuery = Listing::query();
+
+        if ($distanceFilter === 'walking') {
+            $listingsQuery->where(function ($q) {
+                $q->where('distance_to_campus', '<=', 1.5)
+                  ->orWhere('location', 'like', '%walking%')
+                  ->orWhere('address', 'like', '%Taman Universiti%');
+            });
+        } elseif ($distanceFilter === 'bus_route') {
+            $listingsQuery->where(function ($q) {
+                $q->where('is_bus_route', true)
+                  ->orWhere('address', 'like', '%Proton City%')
+                  ->orWhere('address', 'like', '%Behrang%')
+                  ->orWhere('address', 'like', '%Taman Universiti%');
+            });
+        }
+
+        $filteredListings = $listingsQuery->get();
+
+        // Group Property Distribution by Area (Tanjong Malim zones)
+        $areas = ['Taman Universiti', 'Proton City', 'Behrang', 'Tanjong Malim Town', 'Other'];
+        $areaStats = collect($areas)->map(function ($area) use ($filteredListings) {
+            $matched = $filteredListings->filter(function ($listing) use ($area) {
+                $text = strtolower(($listing->area ?? '') . ' ' . ($listing->address ?? '') . ' ' . ($listing->location ?? ''));
+                if ($area === 'Other') {
+                    return !str_contains($text, 'taman universiti')
+                        && !str_contains($text, 'proton city')
+                        && !str_contains($text, 'behrang')
+                        && !str_contains($text, 'tanjong malim');
+                }
+                if ($area === 'Tanjong Malim Town') {
+                    return str_contains($text, 'tanjong malim')
+                        && !str_contains($text, 'taman universiti')
+                        && !str_contains($text, 'proton city')
+                        && !str_contains($text, 'behrang');
+                }
+                return str_contains($text, strtolower($area));
+            });
+
+            return [
+                'area'     => $area,
+                'count'    => $matched->count(),
+                'avg_rent' => $matched->count() > 0 ? round($matched->avg('price') ?? $matched->avg('rent') ?? 0, 2) : 0,
+            ];
+        })->filter(fn ($row) => $row['count'] > 0 || in_array($row['area'], ['Taman Universiti', 'Proton City', 'Behrang']))
+          ->values();
+
+        // Map markers (uses DB lat/lng if present, otherwise area center coordinates around Tanjong Malim)
+        $areaCoords = [
+            'taman universiti' => [3.6852, 101.5240],
+            'proton city'      => [3.7025, 101.5476],
+            'behrang'          => [3.7478, 101.4494],
+            'tanjong malim'    => [3.6815, 101.5210],
+        ];
+
+        $mapMarkers = $filteredListings->map(function ($listing) use ($areaCoords) {
+            $lat = $listing->latitude ?? null;
+            $lng = $listing->longitude ?? null;
+
+            if (!$lat || !$lng) {
+                $text = strtolower(($listing->area ?? '') . ' ' . ($listing->address ?? ''));
+                $coords = [3.6815, 101.5210];
+                foreach ($areaCoords as $key => $value) {
+                    if (str_contains($text, $key)) {
+                        $coords = $value;
+                        break;
+                    }
+                }
+                // Slight offset so markers in the same area don't stack on one pixel
+                $lat = $coords[0] + (($listing->id % 7) - 3) * 0.0022;
+                $lng = $coords[1] + (($listing->id % 5) - 2) * 0.0025;
+            }
+
+            return [
+                'title'  => $listing->title,
+                'area'   => $listing->area ?? $listing->address ?? 'Tanjong Malim',
+                'price'  => $listing->price ?? $listing->rent ?? 0,
+                'status' => ucfirst($listing->status),
+                'lat'    => $lat,
+                'lng'    => $lng,
+            ];
+        })->values();
+
+        // Available years for dropdown
+        $availableYears = User::selectRaw('YEAR(created_at) as year')
+            ->distinct()
+            ->orderByDesc('year')
+            ->pluck('year')
+            ->filter()
+            ->values();
+
+        if ($availableYears->isEmpty()) {
+            $availableYears = collect([now()->year]);
+        }
+
+        // Monthly registrations for selected year (Jan - Dec)
+        $rawMonthly = User::selectRaw('MONTH(created_at) as month, COUNT(*) as total')
+            ->whereYear('created_at', $selectedYear)
+            ->groupByRaw('MONTH(created_at)')
+            ->pluck('total', 'month');
+
+        $monthlyLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        $monthlyData = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $monthlyData[] = (int) ($rawMonthly[$m] ?? 0);
+        }
+
         return view('admin.dashboard', compact(
             'totalStudents',
             'totalLandlords',
             'approvedListings',
-            'pendingListings'
+            'pendingListings',
+            'areaStats',
+            'mapMarkers',
+            'distanceFilter',
+            'selectedYear',
+            'availableYears',
+            'monthlyLabels',
+            'monthlyData'
         ));
+    }
+
+    // 2. Export Monthly Registrations & Area Summary as CSV
+    public function exportAnalytics(Request $request)
+    {
+        $selectedYear = (int) $request->input('year', now()->year);
+
+        $rawMonthly = User::selectRaw('MONTH(created_at) as month, COUNT(*) as total')
+            ->whereYear('created_at', $selectedYear)
+            ->groupByRaw('MONTH(created_at)')
+            ->pluck('total', 'month');
+
+        $months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        $filename = "upsi-rental-registrations-{$selectedYear}.csv";
+
+        $headers = [
+            'Content-Type'        => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($months, $rawMonthly, $selectedYear) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Year', 'Month', 'New Registrations']);
+
+            foreach ($months as $index => $monthName) {
+                $m = $index + 1;
+                fputcsv($handle, [$selectedYear, $monthName, (int) ($rawMonthly[$m] ?? 0)]);
+            }
+
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     // 1. Admin Profile (View)
