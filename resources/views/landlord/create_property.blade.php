@@ -40,13 +40,13 @@
             @csrf
 
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Property Title</label>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Property Title<span class="text-red-600">*</span></label>
                 <input type="text" name="title" value="{{ old('title') }}" placeholder="e.g. Double Storey Terrace House @ Taman Bahtera" required
                     class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
             </div>
 
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Area / Taman</label>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Area / Taman<span class="text-red-600">*</span></label>
                 <select id="area-select" name="area" onchange="toggleCustomArea()" required
                     class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
                     @foreach ($presetAreas as $areaOption)
@@ -111,19 +111,19 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1">Monthly Rent (RM)</label>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Monthly Rent (RM)<span class="text-red-600">*</span></label>
                     <input type="number" step="0.01" name="price" value="{{ old('price') }}" placeholder="250" required
                         class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1">Total Slots</label>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Total Slots<span class="text-red-600">*</span></label>
                     <input type="number" name="total_slots" value="{{ old('total_slots', 6) }}" min="1" required
                         class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1">Available Slots</label>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Available Slots<span class="text-red-600">*</span></label>
                     <input type="number" name="available_slots" value="{{ old('available_slots', 6) }}" min="0" required
                         class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm">
                 </div>
