@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\Notifications\ListingStatusNotification;
+use App\Models\User;
+use Illuminate\Support\Facades\Notification;
 
 class LandlordController extends Controller
 {
@@ -90,10 +92,19 @@ class LandlordController extends Controller
             'status' => 'pending',
         ]);
 
+        // Notify landlord
         Auth::user()->notify(new ListingStatusNotification(
             'Listing Pending Review',
             "Your listing \"{$listing->title}\" has been submitted and is pending UKLK review.",
             route('landlord.listings.show', $listing->id)
+        ));
+
+        // Notify all admins about the new listing
+        $admins = User::where('role', 'admin')->get();
+        Notification::send($admins, new ListingStatusNotification(
+            'New Pending Listing',
+            "\"{$listing->title}\" in {$listing->area} was submitted and needs inspection.",
+            route('admin.listings.pending')
         ));
 
         return redirect()->route('landlord.dashboard')

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Listing;
-use Illuminate\Http\Request;
+use App\Notifications\ListingStatusNotification;
 use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
@@ -11,49 +11,55 @@ class NotificationController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $notifications = [];
 
+        // For Admin: auto-remind if any pending listing has no inspection after 3 days
         if ($user->role === 'admin') {
-            // Admin sees pending listings that need inspection/approval
-            $pendingListings = Listing::where('status', 'pending')->latest()->get();
-            foreach ($pendingListings as $listing) {
-                $notifications[] = [
-                    'title'   => 'New Pending Listing',
-                    'message' => "\"{$listing->title}\" is waiting for inspection and approval.",
-                    'time'    => $listing->created_at->diffForHumans(),
-                    'link'    => route('admin.listings.pending'),
-                ];
-            }
-        } elseif ($user->role === 'landlord') {
-            // Landlord sees updates on their own listings
-            $myListings = Listing::where('landlord_id', $user->id)->latest()->get();
-            foreach ($myListings as $listing) {
-                $statusText = ucfirst($listing->status);
-                $notifications[] = [
-                    'title'   => "Listing {$statusText}",
-                    'message' => "Your listing \"{$listing->title}\" is currently {$listing->status}.",
-                    'time'    => $listing->updated_at->diffForHumans(),
-                    'link'    => route('landlord.listings.show', $listing->id),
-                ];
-            }
-        } elseif ($user->role === 'student') {
-            // Student sees newly approved listings
-            $approvedListings = Listing::where('status', 'approved')->latest()->take(5)->get();
-            foreach ($approvedListings as $listing) {
-                $notifications[] = [
-                    'title'   => 'New Approved Rental',
-                    'message' => "\"{$listing->title}\" is now available to view.",
-                    'time'    => $listing->updated_at->diffForHumans(),
-                    'link'    => route('student.listings.show', $listing->id),
-                ];
+            $overdueListings = Listing::whereIn('status', ['pending', 'in_review'])
+                ->whereDoesntHave('inspection')
+                ->where('created_at', '<=', now()->subDays(3))
+                ->get();
+
+            foreach ($overdueListings as $listing) {
+                $reminderKey = "inspection_reminder_{$listing->id}";
+
+                // Only send one reminder per listing per 3-day period (avoid spamming on every refresh)
+                $alreadyRemindedRecently = $user->notifications()
+                    ->where('created_at', '>=', now()->subDays(3))
+                    ->where('data->reminder_key', $reminderKey)
+                    ->exists();
+
+                if (!$alreadyRemindedRecently) {
+                    $user->notify(new ListingStatusNotification(
+                        'Inspection Reminder (Overdue 3+ Days)',
+                        "\"{$listing->title}\" has been waiting for inspection for more than 3 days.",
+                        route('admin.inspection.create', $listing->id),
+                        $reminderKey
+                    ));
+                }
             }
         }
 
-        return view('notifications.index', compact('notifications'));
+        // Always fetch real Laravel DatabaseNotification objects
+        $notifications = $user->notifications()->latest()->get();
+        $unreadCount = $user->unreadNotifications()->count();
+
+        return view('notifications.index', compact('notifications', 'unreadCount'));
     }
 
     public function markAllAsRead()
     {
+        Auth::user()->unreadNotifications->markAsRead();
+
         return back()->with('success', 'All notifications marked as read.');
+    }
+
+    public function markAsRead($id)
+    {
+        $notification = Auth::user()->notifications()->findOrFail($id);
+        $notification->markAsRead();
+
+        $link = $notification->data['link'] ?? null;
+
+        return $link ? redirect($link) : back();
     }
 }

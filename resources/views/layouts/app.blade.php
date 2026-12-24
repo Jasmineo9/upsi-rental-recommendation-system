@@ -171,7 +171,7 @@
                             @php
                                 $unreadNotifCount = Auth::user()->unreadNotifications()->count();
                             @endphp
-                            <a href="{{ route('notifications') }}"
+                            <a href="{{ route('notifications.index') }}"
                                 class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('notifications*') ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-100' }}">
                                 <div class="relative shrink-0">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
