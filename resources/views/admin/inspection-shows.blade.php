@@ -248,6 +248,7 @@
                         <tr>
                             <th>Property</th>
                             <th>Landlord</th>
+                            <th>Submitted Date</th>
                             <th>Inspection Result</th>
                             <th style="text-align: right;">Action</th>
                         </tr>
@@ -272,6 +273,16 @@
                                 <td>
                                     <div>{{ $item->landlord->name ?? $item->user->name ?? 'N/A' }}</div>
                                 </td>
+                                <td style="white-space: nowrap;">
+                                    <div style="font-weight: 500; color: #111827;">
+                                        {{ $item->created_at ? $item->created_at->format('d M Y') : 'N/A' }}
+                                    </div>
+                                    @if($item->created_at)
+                                        <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">
+                                            {{ $item->created_at->format('h:i A') }}
+                                        </div>
+                                    @endif
+                                </td>
                                 <td>
                                     <span class="status-badge {{ $badgeClass }}">{{ $statusText }}</span>
                                 </td>
@@ -291,7 +302,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="empty-state">No listings waiting for inspection.</td>
+                                <td colspan="5" class="empty-state">No listings waiting for inspection.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -368,12 +379,18 @@
                             <div class="info-value">RM {{ number_format($listing->price ?? $listing->monthly_rent ?? 0, 2) }}</div>
                         </div>
                         <div class="info-box">
+                            <div class="info-label">Submitted Date</div>
+                            <div class="info-value">
+                                {{ $listing->created_at ? $listing->created_at->format('d M Y, h:i A') : 'N/A' }}
+                            </div>
+                        </div>
+                        <div class="info-box">
                             <div class="info-label">Inspection Date</div>
                             <div class="info-value">
                                 {{ \Carbon\Carbon::parse($listing->inspection->inspection_date)->format('d M Y') }}
                             </div>
                         </div>
-                        <div class="info-box">
+                        <div class="info-box" style="grid-column: span 2;">
                             <div class="info-label">Inspected By</div>
                             <div class="info-value">{{ $listing->inspection->admin->name ?? 'Admin' }}</div>
                         </div>
