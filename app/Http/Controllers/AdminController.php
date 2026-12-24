@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -182,40 +183,50 @@ class AdminController extends Controller
         // 1. Admin Profile (View)
         public function profile()
         {
-            $admin = Auth::user();
-            return view('admin.profile', compact('admin'));
+            $user = Auth::user();
+            return view('profile', compact('user'));
         }
 
         // 1. Admin Profile (Edit Form)
         public function editProfile()
         {
-            $admin = Auth::user();
-            return view('admin.profile-edit', compact('admin'));
+            $user = Auth::user();
+            return view('profile-edits', compact('user'));
         }
 
         // 1. Admin Profile (Save Update)
         public function updateProfile(Request $request)
         {
-            $admin = Auth::user();
+            $user = Auth::user();
 
             $validated = $request->validate([
-                'name'         => 'required|string|max:255',
-                'ic_number'    => 'required|string|max:20',
-                'email'        => 'required|email|unique:users,email,' . $admin->id,
-                'phone_number' => 'required|string|max:20',
-                'password'     => 'nullable|string|min:8|confirmed',
+                'name'            => 'required|string|max:255',
+                'identity_no'     => $user->role === 'student'
+                    ? 'required|string|max:15'
+                    : 'required|string|size:14',
+                'email'           => 'required|email|unique:users,email,' . $user->id,
+                'phone'           => 'required|string|min:9|max:10',
+                'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+                'password'        => 'nullable|string|min:6|confirmed',
             ]);
 
-            $admin->name         = $validated['name'];
-            $admin->ic_number    = $validated['ic_number'];
-            $admin->email        = $validated['email'];
-            $admin->phone_number = $validated['phone_number'];
-
-            if (!empty($validated['password'])) {
-                $admin->password = Hash::make($validated['password']);
+            if ($request->hasFile('profile_picture')) {
+                if ($user->profile_picture) {
+                    Storage::disk('public')->delete($user->profile_picture);
+                }
+                $user->profile_picture = $request->file('profile_picture')->store('profile-pictures', 'public');
             }
 
-            $admin->save();
+            $user->name        = strtoupper($validated['name']);
+            $user->identity_no = $validated['identity_no'];
+            $user->email       = $validated['email'];
+            $user->phone       = $validated['phone'];
+
+            if (!empty($validated['password'])) {
+                $user->password = Hash::make($validated['password']);
+            }
+
+            $user->save();
 
             return redirect()->route('admin.profile')->with('success', 'Profile updated successfully!');
         }
