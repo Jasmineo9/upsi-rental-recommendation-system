@@ -122,7 +122,7 @@
                     @endif
 
                     <!-- ========== ADMIN menu ========== -->
-                   @if($role === 'admin')
+                    @if($role === 'admin')
                         <div class="sidebar-label px-3 py-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider">UKLK Staff Menu</div>
 
                         <a href="{{ route('admin.dashboard') }}"
@@ -133,21 +133,14 @@
 
                         @php
                             $pendingUrl = Route::has('admin.listings.pending') ? route('admin.listings.pending') : (Route::has('admin.pending') ? route('admin.pending') : '#');
-                            $inspectionsUrl = Route::has('admin.inspections') ? route('admin.inspections') : '#';
                             $recordsUrl = Route::has('admin.records') ? route('admin.records') : '#';
                             $usersUrl = Route::has('admin.users') ? route('admin.users') : '#';
                         @endphp
 
                         <a href="{{ $pendingUrl }}"
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.pending', 'admin.listings.pending') ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-100' }}">
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.pending', 'admin.listings.pending', 'admin.inspections*') ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-100' }}">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             <span class="sidebar-text whitespace-nowrap">Pending Listings</span>
-                        </a>
-
-                        <a href="{{ $inspectionsUrl }}"
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.inspections*') ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-100' }}">
-                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                            <span class="sidebar-text whitespace-nowrap">Inspections</span>
                         </a>
 
                         <a href="{{ route('admin.approvals.records') }}"

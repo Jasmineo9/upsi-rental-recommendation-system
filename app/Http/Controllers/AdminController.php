@@ -30,13 +30,14 @@ class AdminController extends Controller
 
         if ($distanceFilter === 'walking') {
             $listingsQuery->where(function ($q) {
-                $q->where('distance_to_campus', '<=', 1.5)
-                  ->orWhere('location', 'like', '%walking%')
+                $q->where('area', 'like', '%Taman Universiti%')
                   ->orWhere('address', 'like', '%Taman Universiti%');
             });
         } elseif ($distanceFilter === 'bus_route') {
             $listingsQuery->where(function ($q) {
-                $q->where('is_bus_route', true)
+                $q->where('area', 'like', '%Proton City%')
+                  ->orWhere('area', 'like', '%Behrang%')
+                  ->orWhere('area', 'like', '%Taman Universiti%')
                   ->orWhere('address', 'like', '%Proton City%')
                   ->orWhere('address', 'like', '%Behrang%')
                   ->orWhere('address', 'like', '%Taman Universiti%');
@@ -313,22 +314,11 @@ class AdminController extends Controller
         $listing->load(['landlord', 'inspection.admin']);
 
         if (!$listing->inspection) {
-            return redirect()->route('admin.inspection.create', $listing->id)
+            return redirect()->route('admin.inspections.create', $listing->id)
                 ->with('error', 'No inspection record found yet. Please submit the form first.');
         }
 
         return view('admin.inspection-shows', compact('listing'));
-    }
-
-    // Separate Inspections List Page
-    public function inspections()
-    {
-        $listings = Listing::with(['landlord', 'inspection'])
-            ->whereIn('status', ['pending', 'in_review'])
-            ->latest()
-            ->get();
-
-        return view('admin.inspection-shows', compact('listings'));
     }
 
     // 5. User Profiles List (All Profiles with search & filters)
@@ -374,71 +364,7 @@ class AdminController extends Controller
         );
     }
 
-    public function inspectionShow(Listing $listing)
-    {
-        $listing->load(['property', 'user', 'inspection']);
-        return view('admin.inspection-create', compact('listing'));
-    }
-
-    public function inspectionStore(Request $request, Listing $listing)
-    {
-        $validated = $request->validate([
-            'inspection_date' => 'required|date',
-            'result'          => 'required|in:passed,failed,needs_revision',
-            'safety_passed'   => 'nullable|boolean',
-            'notes'           => 'nullable|string|max:2000',
-            'photo'           => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
-            'decision'        => 'nullable|in:approve,reject',
-        ]);
-
-        $photoPath = $listing->inspection->photo_path ?? null;
-        if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo')->store('inspections', 'public');
-        }
-
-        Inspection::updateOrCreate(
-            ['listing_id' => $listing->id],
-            [
-                'admin_id'        => auth()->id(),
-                'inspection_date' => $validated['inspection_date'],
-                'result'          => $validated['result'],
-                'safety_passed'   => $request->boolean('safety_passed', $validated['result'] === 'passed'),
-                'notes'           => $validated['notes'] ?? null,
-                'photo_path'      => $photoPath,
-            ]
-        );
-
-        // Update listing status if Approve / Reject button was clicked
-        if (!empty($validated['decision'])) {
-            $newStatus = $validated['decision'] === 'approve' ? 'approved' : 'rejected';
-            $listing->update(['status' => $newStatus]);
-
-            $listing->landlord?->notify(new ListingStatusNotification(
-                $newStatus === 'approved' ? 'Listing Approved' : 'Listing Rejected',
-                "Your listing \"{$listing->title}\" has been {$newStatus} by UKLK.",
-                route('landlord.listings.show', $listing->id)
-            ));
-
-            return redirect()->route('admin.approvals.records')
-                ->with('success', 'Inspection saved and listing ' . $validated['decision'] . 'd.');
-        }
-
-        $title = match ($validated['result']) {
-            'passed'         => 'Inspection Passed',
-            'needs_revision' => 'Listing Needs Minor Fix',
-            default          => 'Inspection Failed',
-        };
-
-        $listing->landlord?->notify(new ListingStatusNotification(
-            $title,
-            "Inspection update for \"{$listing->title}\": " . ucfirst(str_replace('_', ' ', $validated['result'])) . ($validated['notes'] ? ". {$validated['notes']}" : ''),
-            route('landlord.listings.show', $listing->id)
-        ));
-
-        return redirect()->route('admin.inspection-shows')
-            ->with('success', 'Inspection result saved successfully.');
-    }
-
+    // 6. Approval Records Page
     public function approvalRecords()
     {
         $records = Listing::with(['landlord', 'inspection'])
