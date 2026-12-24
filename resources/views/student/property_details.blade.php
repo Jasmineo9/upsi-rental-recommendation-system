@@ -4,6 +4,15 @@
     @php
         // read the new contact or else the old one
         $displayPhone = $listing->contact_phone ?: ($listing->landlord->phone ?? null);
+        $waDigits = preg_replace('/\D/', '', $displayPhone ?? '');
+        if (str_starts_with($waDigits, '0')) {
+            $waDigits = '60' . substr($waDigits, 1);
+        } elseif ($waDigits && !str_starts_with($waDigits, '60')) {
+            $waDigits = '60' . $waDigits;
+        }
+        $waUrl = $waDigits
+            ? 'https://wa.me/' . $waDigits . '?text=' . urlencode('Hi, I am interested in your listing: ' . $listing->title)
+            : null;
     @endphp
 
     <div class="max-w-4xl mx-auto">
@@ -71,7 +80,7 @@
                 </div>
             </div>
 
-            <!-- down part：amenities, description and owner contact -->
+            <!-- down part: amenities, description and owner contact -->
             <div class="p-6 space-y-6">
                 @if (!empty($listing->amenities))
                     <div>
@@ -98,12 +107,19 @@
                     <div>
                         <span class="text-xs text-slate-400 uppercase tracking-wider block">Landlord Contact</span>
                         <span class="font-bold text-lg text-white block">{{ $listing->landlord->name ?? 'Landlord' }}</span>
-                        <span class="text-sm text-slate-300">{{ $displayPhone ?? 'No phone listed' }}</span>
+                        @if ($waUrl)
+                            <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer"
+                               class="text-sm text-emerald-400 hover:text-emerald-300 underline font-medium transition">
+                                {{ $displayPhone }}
+                            </a>
+                        @else
+                            <span class="text-sm text-slate-300">No phone listed</span>
+                        @endif
                     </div>
 
                     <div class="flex flex-wrap gap-3 w-full sm:w-auto">
-                        @if ($displayPhone)
-                            <a href="https://wa.me/6{{ preg_replace('/[^0-9]/', '', $displayPhone) }}" target="_blank"
+                        @if ($waUrl)
+                            <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer"
                                 class="flex-1 sm:flex-none text-center bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">
                                 Contact via WhatsApp
                             </a>
