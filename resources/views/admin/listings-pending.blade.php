@@ -105,6 +105,21 @@
     .badge-passed  { background: #dcfce7; color: #15803d; }
     .badge-warning { background: #ffedd5; color: #c2410c; }
     .badge-failed  { background: #fee2e2; color: #b91c1c; }
+    .badge-updated { background: #dbeafe; color: #1d4ed8; }
+
+    .remark-note {
+        font-size: 12px;
+        color: #475569;
+        margin-top: 6px;
+        line-height: 1.4;
+        max-width: 260px;
+    }
+    .updated-note {
+        font-size: 11px;
+        color: #1d4ed8;
+        font-weight: 600;
+        margin-top: 4px;
+    }
 
     .action-group {
         display: flex;
@@ -126,10 +141,11 @@
         transition: opacity 0.15s ease;
     }
     .btn-action:hover { opacity: 0.9; }
-    .btn-inspect  { background: #2563eb; color: #ffffff; }
-    .btn-view     { background: #e0f2fe; color: #0369a1; }
-    .btn-approve  { background: #16a34a; color: #ffffff; }
-    .btn-disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+    .btn-inspect   { background: #2563eb; color: #ffffff; }
+    .btn-reinspect { background: #f97316; color: #ffffff; }
+    .btn-view      { background: #e0f2fe; color: #0369a1; }
+    .btn-approve   { background: #16a34a; color: #ffffff; }
+    .btn-disabled  { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
     .empty-state {
         padding: 44px 20px;
         text-align: center;
@@ -169,8 +185,15 @@
                 <tbody>
                     @forelse($listings as $listing)
                         @php
-                            $res = optional($listing->inspection)->result;
-                            $badgeClass = $res === 'Passed' ? 'badge-passed' : ($res === 'Failed' ? 'badge-failed' : ($res ? 'badge-warning' : 'badge-pending'));
+                            $inspection = $listing->inspection;
+                            $res = optional($inspection)->result;
+                            $remarks = optional($inspection)->remarks;
+                            $needsFix = $inspection && $res !== 'Passed';
+                            $landlordUpdated = $inspection && $listing->updated_at && $inspection->updated_at && $listing->updated_at->gt($inspection->updated_at);
+
+                            $badgeClass = $res === 'Passed'
+                                ? 'badge-passed'
+                                : ($res === 'Failed' ? 'badge-failed' : ($res ? 'badge-warning' : 'badge-pending'));
                             $statusText = $res ?? 'Not Inspected';
                         @endphp
                         <tr>
@@ -193,21 +216,50 @@
                                 RM {{ number_format($listing->price ?? $listing->monthly_rent ?? 0, 2) }}
                             </td>
                             <td>
-                                <span class="status-badge {{ $badgeClass }}">{{ $statusText }}</span>
+                                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                    <span class="status-badge {{ $badgeClass }}">{{ $statusText }}</span>
+                                    @if($landlordUpdated && $needsFix)
+                                        <span class="status-badge badge-updated">Landlord Updated</span>
+                                    @endif
+                                </div>
+
+                                @if($landlordUpdated && $needsFix)
+                                    <div class="updated-note">
+                                        Updated on {{ $listing->updated_at->format('d M Y, h:i A') }} &mdash; please re-inspect.
+                                    </div>
+                                @endif
+
+                                @if(!empty($remarks))
+                                    <div class="remark-note">
+                                        <strong>Remarks:</strong> {{ $remarks }}
+                                    </div>
+                                @endif
                             </td>
                             <td>
                                 <div class="action-group">
-                                    @if($listing->inspection)
+                                    @if($inspection)
                                         <a href="{{ route('admin.inspections.show', $listing->id) }}" class="btn-action btn-view">
                                             View Inspection
                                         </a>
-                                        <form action="{{ route('admin.listings.approve', $listing->id) }}" method="POST" style="margin: 0;">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="btn-action btn-approve" onclick="return confirm('Approve this listing?')">
+
+                                        @if($needsFix)
+                                            <a href="{{ route('admin.inspections.create', $listing->id) }}" class="btn-action btn-reinspect">
+                                                {{ $landlordUpdated ? 'Re-inspect / Edit' : 'Edit Inspection' }}
+                                            </a>
+                                        @endif
+
+                                        @if($res === 'Passed')
+                                            <form action="{{ route('admin.listings.approve', $listing->id) }}" method="POST" style="margin: 0;">
+                                                @csrf
+                                                <button type="submit" class="btn-action btn-approve" onclick="return confirm('Approve this listing?')">
+                                                    Approve
+                                                </button>
+                                            </form>
+                                        @else
+                                            <button type="button" class="btn-action btn-disabled" disabled title="Listing must pass inspection before approval">
                                                 Approve
                                             </button>
-                                        </form>
+                                        @endif
                                     @else
                                         <a href="{{ route('admin.inspections.create', $listing->id) }}" class="btn-action btn-inspect">
                                             Inspect

@@ -195,6 +195,16 @@ class LandlordController extends Controller
             'image_path' => $listing->image_path,
         ]);
 
+        // Notify admins if the landlord updated a listing that previously needed fixes
+        if ($listing->inspection && $listing->inspection->result !== 'Passed') {
+            $admins = User::where('role', 'admin')->get();
+            Notification::send($admins, new ListingStatusNotification(
+                'Listing Updated After Fix Request',
+                "\"{$listing->title}\" has been updated by the landlord and is ready for re-inspection.",
+                route('admin.listings.pending')
+            ));
+        }
+
         return redirect()->route('landlord.listings.show', $listing->id)
             ->with('success', 'Property listing updated successfully!');
     }

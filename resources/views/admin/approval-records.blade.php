@@ -149,7 +149,6 @@
                         <th>Monthly Rent</th>
                         <th>Submitted By</th>
                         <th>Status</th>
-                        <th>Availability</th>
                         <th style="text-align: right;">Action</th>
                     </tr>
                 </thead>
@@ -186,9 +185,6 @@
                                     <span class="status-badge badge-rejected">Rejected</span>
                                 @endif
                             </td>
-                            <td>
-                                {{ ($record->is_available ?? $isApproved) ? 'Available' : 'Unavailable' }}
-                            </td>
                             <td style="text-align: right;">
                                 <a href="{{ route('admin.inspections.show', $record->id) }}" class="btn-view">
                                     View
@@ -197,7 +193,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="empty-state">No approved or rejected records found yet.</td>
+                            <td colspan="5" class="empty-state">No approved or rejected records found yet.</td>
                         </tr>
                     @endforelse
                 </tbody>
