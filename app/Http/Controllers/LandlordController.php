@@ -6,6 +6,7 @@ use App\Models\Listing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use App\Notifications\ListingStatusNotification;
 
 class LandlordController extends Controller
 {
@@ -41,10 +42,11 @@ class LandlordController extends Controller
             'amenities' => ['nullable', 'array'],
             'custom_amenities' => ['nullable', 'array'],
             'image' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
-            'image.required' => 'Please upload a cover photo for your property.',
-            'custom_area.required_if' => 'Please enter the area / taman name.',
             'contact_option' => ['required', 'in:default,other'],
             'custom_phone' => ['required_if:contact_option,other', 'nullable', 'string', 'max:20'],
+        ], [
+            'image.required' => 'Please upload a cover photo for your property.',
+            'custom_area.required_if' => 'Please enter the area / taman name.',
         ]);
 
         $imagePath = null;
@@ -69,10 +71,10 @@ class LandlordController extends Controller
         }
 
         $finalPhone = ($validated['contact_option'] === 'other' && !empty($validated['custom_phone']))
-        ? trim($validated['custom_phone'])
-        : Auth::user()->phone;
+            ? trim($validated['custom_phone'])
+            : Auth::user()->phone;
 
-        Listing::create([
+        $listing = Listing::create([
             'landlord_id' => Auth::id(),
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
@@ -85,8 +87,14 @@ class LandlordController extends Controller
             'gender_preference' => $validated['gender_preference'],
             'amenities' => $amenities,
             'image_path' => $imagePath,
-            'status' => 'pending', 
+            'status' => 'pending',
         ]);
+
+        Auth::user()->notify(new ListingStatusNotification(
+            'Listing Pending Review',
+            "Your listing \"{$listing->title}\" has been submitted and is pending UKLK review.",
+            route('landlord.listings.show', $listing->id)
+        ));
 
         return redirect()->route('landlord.dashboard')
             ->with('success', 'New property listing submitted! Waiting for UKLK staff approval.');
@@ -130,7 +138,6 @@ class LandlordController extends Controller
             'image' => $imageRule,
             'contact_option' => ['required', 'in:default,other'],
             'custom_phone' => ['required_if:contact_option,other', 'nullable', 'string', 'max:20'],
-
         ], [
             'image.required' => 'Property photo is required. Please upload a picture.',
             'custom_area.required_if' => 'Please enter the area / taman name.',
@@ -160,8 +167,8 @@ class LandlordController extends Controller
         }
 
         $finalPhone = ($validated['contact_option'] === 'other' && !empty($validated['custom_phone']))
-        ? trim($validated['custom_phone'])
-        : Auth::user()->phone;
+            ? trim($validated['custom_phone'])
+            : Auth::user()->phone;
 
         $listing->update([
             'title' => $validated['title'],

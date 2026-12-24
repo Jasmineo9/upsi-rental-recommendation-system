@@ -318,7 +318,6 @@
                 @if ($listing->status === 'pending')
                     <form action="{{ route('admin.listings.approve', $listing->id) }}" method="POST" style="margin: 0;">
                         @csrf
-                        @method('PATCH')
                         <button type="submit" class="btn-action btn-approve" onclick="return confirm('Approve this rental listing?')">
                             &check; Approve Listing
                         </button>

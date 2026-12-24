@@ -26,6 +26,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllAsRead');
+    Route::get('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
     // 3. Student 
     Route::prefix('student')->name('student.')->group(function () {
@@ -47,6 +50,10 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/listings/{listing}', [LandlordController::class, 'update'])->name('listings.update');
         Route::delete('/listings/{listing}', [LandlordController::class, 'destroy'])->name('listings.destroy');
     });
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllAsRead');
+    Route::get('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
     //5. admin
     Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {

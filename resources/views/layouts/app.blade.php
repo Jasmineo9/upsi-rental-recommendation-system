@@ -168,10 +168,25 @@
                         <div class="sidebar-label px-3 py-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Account</div>
 
                         @if($role !== 'student')
+                            @php
+                                $unreadNotifCount = Auth::user()->unreadNotifications()->count();
+                            @endphp
                             <a href="{{ route('notifications') }}"
-                                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('notifications*') ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-100' }}">
-                                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                                <span class="sidebar-text whitespace-nowrap">Notifications</span>
+                                class="relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('notifications*') ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-100' }}">
+                                <div class="relative shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                    </svg>
+                                    @if($unreadNotifCount > 0)
+                                        <span class="sidebar-dot hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-600 rounded-full ring-2 ring-white"></span>
+                                    @endif
+                                </div>
+                                <span class="sidebar-text whitespace-nowrap flex-1">Notifications</span>
+                                @if($unreadNotifCount > 0)
+                                    <span class="sidebar-text inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold text-white bg-red-600 rounded-full">
+                                        {{ $unreadNotifCount }}
+                                    </span>
+                                @endif
                             </a>
                         @endif
 
@@ -245,6 +260,32 @@
             const savedState = localStorage.getItem('sidebarCollapsed') === 'true';
             applySidebarState(savedState);
         });
+
+        function applySidebarState(collapsed) {
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar) return;
+
+            const texts = document.querySelectorAll('.sidebar-text');
+            const labels = document.querySelectorAll('.sidebar-label');
+            const dots = document.querySelectorAll('.sidebar-dot');
+            const icon = document.getElementById('collapse-icon');
+
+            if (collapsed) {
+                sidebar.classList.remove('w-64');
+                sidebar.classList.add('w-20');
+                texts.forEach(el => el.classList.add('hidden'));
+                labels.forEach(el => el.classList.add('hidden'));
+                dots.forEach(el => el.classList.remove('hidden'));
+                if (icon) icon.classList.add('rotate-180');
+            } else {
+                sidebar.classList.remove('w-20');
+                sidebar.classList.add('w-64');
+                texts.forEach(el => el.classList.remove('hidden'));
+                labels.forEach(el => el.classList.remove('hidden'));
+                dots.forEach(el => el.classList.add('hidden'));
+                if (icon) icon.classList.remove('rotate-180');
+            }
+        }
     </script>
 
 </body>
